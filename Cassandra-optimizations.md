@@ -1,3 +1,5 @@
+## Disk concerns
+
 Cassandra writes to four areas 
 * commit logs
 * SSTable 
@@ -18,7 +20,24 @@ If you use RAID, RAID 0, which focuses on speed, is sufficient for Cassandra bec
 
 [XFS](https://en.wikipedia.org/wiki/XFS) is the preferred file system since it has very little size constraints (`sudo mkfs.xfs -K /dev/xvdb`) and excels at writing in parallel. 
 
-Until recently using Cassandra and AWS EBS was not a good idea. The latest generation of EBS-optimized instances offer a good mix of performance and for many use cases rivaling instance storage. One still has to keep an eye out for issues with EBS like poor throughput, performance degrading over time, and instances not cleanly dying. EC2 instances we use tend to be from the M4 family and the I2 family. M4 is AWS EC2s newest generation of general purpose instances with EBS optimized storage whilst the I2 family includes fast SSD-backed instance storage optimized for very high random I/O performance. I2s provide high IOPS at a low cost. For tiny read/writes benchmarking i2 EC2 instances are better instances than m4s (EC2 instances) at 8x the read speed. For medium read/writes, m4 are equivalent (EBS optimized) but at 8x less cost than i2s.  There has been some reports of EBS storage degrading over time. But for 8x the cost, and with some monitoring and replication, you could automate the retirement of degrading EC2 instances using optimized EBS that are degrading. 
+Until recently using Cassandra and AWS EBS was not a good idea. The latest generation of EBS-optimized instances offer a good mix of performance and for many use cases rivaling instance storage. 
+
+One still has to keep an eye out for issues with EBS like poor throughput, performance degrading over time, and instances not cleanly dying. This is where system monitoring comes into play and one reason we are building these images which can be monitored using Amazon CloudWatch. 
+
+EC2 instances we use tend to be from the M4 family and the I2 family. M4 is AWS EC2s newest generation of general purpose instances with EBS optimized storage whilst the I2 family includes fast SSD-backed instance storage optimized for very high random I/O performance. I2s provide high IOPS at a low cost. For tiny read/writes benchmarking i2 EC2 instances are better instances than m4s (EC2 instances) at 8x the read speed. For medium read/writes, m4 are equivalent (EBS optimized) but at 8x less cost than i2s.  There has been some reports of EBS storage degrading over time. But for 8x the cost, and with some monitoring and replication, you could automate the retirement of degrading EC2 instances using optimized EBS that are degrading. 
+
+You can consider D2 family of EC2 instances for mostly write operations. The D2 family offers the highest throughput for cost. If you are keeping a lot of log based or even approaching big data uses cases, this might be a great option for high throughput. 
+
+System Memory:
+
+The more RAM the better. SSTable are first stored in memory and then written to disk sequentially. The larger the SSTable the less scanning that needs to be done while reading and determining if a key is in an SSTable using a bloom filter. Do not use less than 8GB of memory for the JVM. In the EC2 world this equates to an `m4.xlarge` (16GB of memory), and you need some memory for the OS, specifically the IO buffers.  The `i2.xlarge` and `d2.xlarge` are the smallest in their family and exceed the min memory requirement (and then some). 
+
+
+
+
+
+
+
 
 References:
 
