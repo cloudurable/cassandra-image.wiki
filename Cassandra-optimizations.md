@@ -24,7 +24,9 @@ Until recently using Cassandra and AWS EBS was not a good idea. The latest gener
 
 One still has to keep an eye out for issues with EBS like poor throughput, performance degrading over time, and instances not cleanly dying. This is where system monitoring comes into play and one reason we are building these images which can be monitored using Amazon CloudWatch. 
 
-EC2 instances we use tend to be from the M4 family and the I2 family. M4 is AWS EC2s newest generation of general purpose instances with EBS optimized storage whilst the I2 family includes fast SSD-backed instance storage optimized for very high random I/O performance. I2s provide high IOPS at a low cost. For tiny read/writes benchmarking i2 EC2 instances are better instances than m4s (EC2 instances) at 8x the read speed. For medium read/writes, m4 are equivalent (EBS optimized) but at 8x less cost than i2s.  There has been some reports of EBS storage degrading over time. But for 8x the cost, and with some monitoring and replication, you could automate the retirement of degrading EC2 instances using optimized EBS that are degrading. An advantage of the M4 family is the ability to use EBS to create snapshots and easily spin up new instances by attaching EBS to a new instance. 
+EC2 instances we use tend to be from the M4 family and the I2 family. M4 is AWS EC2s newest generation of general purpose instances with EBS optimized storage whilst the I2 family includes fast SSD-backed instance storage optimized for very high random I/O performance. I2s provide high IOPS at a low cost. For tiny read/writes benchmarking i2 EC2 instances are better instances than m4s (EC2 instances) at 8x the read speed. For medium read/writes, m4 are equivalent (EBS optimized) but at 8x less cost than i2s.  There has been some reports of EBS storage degrading over time. But for 8x the cost, and with some monitoring and replication, you could automate the retirement of degrading EC2 instances using optimized EBS that are degrading. 
+
+An advantage of the M4 family is the ability to use EBS to create snapshots and easily spin up new instances by attaching EBS volume to a new instance. If you are not sure, start with `m4.2xlarge`.
 
 You can consider D2 family of EC2 instances for mostly write operations. The D2 family offers the highest throughput for cost. If you are keeping a lot of log based or even approaching big data uses cases, this might be a great option for high throughput. 
 
@@ -36,10 +38,6 @@ The more RAM the better. SSTable are first stored in memory and then written to 
 AWS EC2 has placement groups and enhanced networking which allow high-speed throughput for clustered software like Cassandra. This is where things get tricky in EC2. Networking is important to Cassandra due to replication of data. However, with most deployments an AZ is treated like a rack, and Cassandra tries to store replica data on nodes that are in a different rack (in EC2's case a different AZ). EC2 placement groups and enhanced networking only works per AZ. Thus the most common use case of Cassandra would not use enhanced networking (placement groups) at all. Now if you replicate higher than 2 then some replication will happen within the same AZ and placement groups (enhanced networking) could speed that up. 
 
 
-
-
-
-
 ## CPU
 You need at least 4 cores but prefer 8 cores for a production machine. Compaction, compression, key lookup based on bloom filters, will all need CPU resources. The `m4.xlarge` falls a bit behind for this as it only has 4 vCPUs (4 cores). The `m4.2xlarge` has 8 vCPUs which should be able to handle most production loads nicely. The `i2.xlarge` (for high random read) and  `d2.xlarge` for high writes and long sequential reads are also a little light on CPU power. Consider `i2.2xlarge` and `d2.2xlarge` for production workloads as they have 8 vCPUs. 
 
@@ -48,7 +46,7 @@ You need at least 4 cores but prefer 8 cores for a production machine. Compactio
 
 References:
 
-* Azar, Jean-Paul (2016-11-7). Data safety with EBS - Backup/Recovery - Cloudurable Blog.
+* Azar, Jean-Paul (2016-11-7). Data safety with EBS - Backup/Recovery - Cloudurable Blog. http://cloudurable.com/blog/backup-ebs/index.html
 * Azar, Jean-Paul (2016-11-7). Amazon Elastic Compute Cloud (Amazon EC2) - Cloudurable Blog. http://cloudurable.com/blog/aws-ec2/index.html
 * Slater, Ben  (2015-10-8). Cassandra on AWS EBS Infrastructure - Instaclustr Blog. https://www.instaclustr.com/blog/2015/10/28/cassandra-on-aws-ebs-infrastructure/
 * Neeraj, Nishant (2015-03-26). Mastering Apache Cassandra - Second Edition (Kindle Locations 2700-2701). Packt Publishing. Kindle Edition. Chapter 4 Deploying a Cluster. 
