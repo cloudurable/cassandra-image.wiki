@@ -80,6 +80,8 @@ xen.independent_wallclock = 1
 
 ```
 
+We also have a special script to turn off transparent_hugepage which defeats a bug impacting Cassandra using a lot of CPU when under no load. 
+
 
 References:
 
