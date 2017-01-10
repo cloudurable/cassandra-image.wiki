@@ -45,6 +45,41 @@ AWS EC2 has placement groups and enhanced networking which allow high-speed thro
 ## System configuration 
 Our images use CentOS7. A Linux variant based on RHEL. Most enterprises use RHEL and so will be familiar with CentOS. Amazon Linux is based on CentOS but not kept up with advances in systemd support. 
 
+#### limits.conf
+```
+#<domain>      <type>  <item>         <value>
+root          soft      nofile        32768
+root          hard      nofile        32768
+root          soft      memlock       unlimited
+root          hard      memlock       unlimited
+root          soft      as            unlimited
+root          hard      as            unlimited
+root          hard      nproc         32768
+root          soft      nproc         32768
+*             soft      nofile        32768
+*             hard      nofile        32768
+*             soft      memlock       unlimited
+*             hard      memlock       unlimited
+*             soft      as            unlimited
+*             hard      as            unlimited
+*             soft      nproc         32768
+*             hard      nproc         32768
+```
+
+#### sysctl.conf
+```
+net.core.rmem_max = 16777216
+net.core.wmem_max = 16777216
+net.core.rmem_default = 16777216
+net.core.wmem_default = 16777216
+net.core.optmem_max = 40960
+net.ipv4.tcp_rmem = 4096 87380 16777216
+net.ipv4.tcp_wmem = 4096 65536 16777216
+vm.max_map_count = 1048575
+xen.independent_wallclock = 1
+
+```
+
 
 References:
 
