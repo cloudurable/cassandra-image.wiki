@@ -28,13 +28,14 @@ EC2 instances we use tend to be from the M4 family and the I2 family. M4 is AWS 
 
 You can consider D2 family of EC2 instances for mostly write operations. The D2 family offers the highest throughput for cost. If you are keeping a lot of log based or even approaching big data uses cases, this might be a great option for high throughput. 
 
-System Memory:
+## System Memory:
 
 The more RAM the better. SSTable are first stored in memory and then written to disk sequentially. The larger the SSTable the less scanning that needs to be done while reading and determining if a key is in an SSTable using a bloom filter. Do not use less than 8GB of memory for the JVM. In the EC2 world this equates to an `m4.xlarge` (16GB of memory), and you need some memory for the OS, specifically the IO buffers.  The `i2.xlarge` and `d2.xlarge` are the smallest in their family and exceed the min memory requirement (and then some). 
 
 
 
-
+## CPU
+You need at least 4 cores but prefer 8 cores for a production machine. Compaction, compression, key lookup based on bloom filters, will all need CPU resources. The `m4.xlarge` falls a bit behind for this as it only has 4 vCPUs (4 cores). The `m4.2xlarge` has 8 vCPUs which should be able to handle most production loads nicely. The `i2.xlarge` (for high random read) and  `d2.xlarge` for high writes and long sequential reads are also a little light on CPU power. Consider `i2.2xlarge` and `d2.2xlarge` for production workloads as they have 8 vCPUs. 
 
 
 
