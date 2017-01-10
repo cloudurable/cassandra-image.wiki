@@ -30,18 +30,20 @@ An advantage of the M4 family is the ability to use EBS to create snapshots and 
 
 You can consider D2 family of EC2 instances for mostly write operations. The D2 family offers the highest throughput for cost. If you are keeping a lot of log based or even approaching big data uses cases, this might be a great option for high throughput. 
 
-## System Memory:
-
-The more RAM the better. SSTable are first stored in memory and then written to disk sequentially. The larger the SSTable the less scanning that needs to be done while reading and determining if a key is in an SSTable using a bloom filter. Do not use less than 8GB of memory for the JVM. In the EC2 world this equates to an `m4.xlarge` (16GB of memory), and you need some memory for the OS, specifically the IO buffers.  The `i2.xlarge` and `d2.xlarge` are the smallest in their family and exceed the min memory requirement (and then some). 
-
-## Networking:
-AWS EC2 has placement groups and enhanced networking which allow high-speed throughput for clustered software like Cassandra. This is where things get tricky in EC2. Networking is important to Cassandra due to replication of data. However, with most deployments an AZ is treated like a rack, and Cassandra tries to store replica data on nodes that are in a different rack (in EC2's case a different AZ). EC2 placement groups and enhanced networking only works per AZ. Thus the most common use case of Cassandra would not use enhanced networking (placement groups) at all. Now if you replicate higher than 2 then some replication will happen within the same AZ and placement groups (enhanced networking) could speed that up. 
-
 
 ## CPU
-You need at least 4 cores but prefer 8 cores for a production machine. Compaction, compression, key lookup based on bloom filters, will all need CPU resources. The `m4.xlarge` falls a bit behind for this as it only has 4 vCPUs (4 cores). The `m4.2xlarge` has 8 vCPUs which should be able to handle most production loads nicely. The `i2.xlarge` (for high random read) and  `d2.xlarge` for high writes and long sequential reads are also a little light on CPU power. Consider `i2.2xlarge` and `d2.2xlarge` for production workloads as they have 8 vCPUs. 
+You need at least 4 cores but ***prefer 8 cores for a production machine***. Compaction, compression, key lookup based on bloom filters, will all need CPU resources. The `m4.xlarge` falls a bit behind for this as it only has 4 vCPUs (4 cores). The `m4.2xlarge` has 8 vCPUs which should be able to handle most production loads nicely. The `i2.xlarge` (for high random read) and  `d2.xlarge` for high writes and long sequential reads are also a little light on CPU power. Consider `i2.2xlarge` and `d2.2xlarge` for production workloads as they have 8 vCPUs. 
 
 
+## System Memory:
+
+***Do not use less than 8GB of memory for the JVM.*** The more RAM the better. SSTable are first stored in memory and then written to disk sequentially. The larger the SSTable the less scanning that needs to be done while reading and determining if a key is in an SSTable using a bloom filter.  In the EC2 world this equates to an `m4.xlarge` (16GB of memory), and you need some memory for the OS, specifically the IO buffers.  The `i2.xlarge` and `d2.xlarge` are the smallest in their family and exceed the min memory requirement (and then some). 
+
+## Networking:
+AWS EC2 has placement groups and enhanced networking which allow high-speed throughput for clustered software like Cassandra. This is where things get tricky in EC2. Networking is important to Cassandra due to replication of data. However, with most deployments an AZ is treated like a rack, and Cassandra tries to store replica data on nodes that are in a different rack (in EC2's case a different AZ). EC2 placement groups and enhanced networking only works per AZ. Thus the most common use case of Cassandra would not use enhanced networking (placement groups) at all. Now if you replicate higher than 2 then some replication will happen within the same AZ and placement groups (enhanced networking) could speed that up. Go ahead and use enhanced networking. 
+
+## System configuration 
+Our images use CentOS7. A Linux variant based on RHEL. Most enterprises use RHEL and so will be familiar with CentOS. Amazon Linux is based on CentOS but not kept up with advances in systemd support. 
 
 
 References:
