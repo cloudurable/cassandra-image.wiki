@@ -90,8 +90,11 @@ xen.independent_wallclock = 1
 The key here is to give TCP stack large buffers.
 We also have a special script to turn off `transparent_hugepage` which defeats a bug impacting Cassandra using a lot of CPU when under no load. 
 
+## More to come
 
-References and Resources:
+A few things we are working on is [base AMI, Docker and Vagrant images](https://github.com/cloudurable/cassandra-image) that preconfigures Cassandra with the correct OS and Cassandra settings. We are also working on cloud config ergonomics for Cassandra that use meta-data from EC2, Linux, etc. to configure [Cassandra based on the type of server (or EC2 instance type)](https://github.com/cloudurable/cassandra-cloud). Check out more at our [blog](http://cassandra.com). 
+
+#### References and Resources:
 
 * Azar, Jean-Paul (2016-11-7). Data safety with EBS - Backup/Recovery - Cloudurable Blog. Cloudurable Corp. http://cloudurable.com/blog/backup-ebs/index.html
 * Azar, Jean-Paul (2016-11-7). Amazon Elastic Compute Cloud (Amazon EC2) - Cloudurable Blog. Cloudurable Corp. http://cloudurable.com/blog/aws-ec2/index.html
