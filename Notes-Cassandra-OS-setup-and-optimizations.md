@@ -69,6 +69,10 @@ root          soft      nproc         32768
 *             hard      nproc         32768
 ```
 
+The key here is the increase in the number of open files and processes. 
+
+Next let's setup the sysctl.conf. 
+
 #### sysctl.conf
 ```
 net.core.rmem_max = 16777216
@@ -83,7 +87,8 @@ xen.independent_wallclock = 1
 
 ```
 
-We also have a special script to turn off transparent_hugepage which defeats a bug impacting Cassandra using a lot of CPU when under no load. 
+The key here is to give TCP stack large buffers.
+We also have a special script to turn off `transparent_hugepage` which defeats a bug impacting Cassandra using a lot of CPU when under no load. 
 
 
 References and Resources:
