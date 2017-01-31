@@ -17,11 +17,11 @@ It makes sense if possible to have commit logs on a separate disk if using magne
 
 Magnetic disks in EC2 have greater throughput but less IOPS which is good for `SSTables` compaction but not good for random reads. If in doubt, use SSD volumes.
 
-If you use RAID, RAID 0, which focuses on speed, is sufficient for Cassandra because Cassandra has replication and data-safety built-in. With Cassandra 3.x you should use JBOD instead of RAID 0 for throughput speed.
+If you use RAID, RAID 0, which focuses on speed, is sufficient for Cassandra because Cassandra has replication and data-safety built-in. With Cassandra 3.x you should use JBOD (just a bunch of disks) instead of RAID 0 for throughput speed.
 
-[XFS](https://en.wikipedia.org/wiki/XFS) is the preferred file system since it has very little size constraints (`sudo mkfs.xfs -K /dev/xvdb`) and excels at writing in parallel. If you need data a rest encryption, use encrypted EBS volumes.
+[XFS](https://en.wikipedia.org/wiki/XFS) is the preferred file system since it has very little size constraints (`sudo mkfs.xfs -K /dev/xvdb`) and excels at writing in parallel. If you need data a rest encryption, use encrypted EBS volumes if running in EC2, and use dm-crypt file system if not. 
 
-Until recently using Cassandra and AWS EBS was not a good idea. The latest generation of EBS-optimized instances offer a good mix of performance and for many use cases rivaling instance storage. 
+Until recently using Cassandra and AWS EBS was not a good idea. The latest generation of EBS-optimized instances offer a good mix of performance and for many use cases rivaling instance storage. It is the best price for performance. If in doubt start with EBS-optimized instances. 
 
 One still has to keep an eye out for issues with EBS like poor throughput, performance degrading over time, and instances not cleanly dying. This is where system monitoring comes into play and one reason we are building these images which can be monitored using Amazon CloudWatch. 
 
@@ -29,7 +29,7 @@ EC2 instances we use tend to be from the M4 family and the I2 family. M4 is AWS 
 
 An advantage of the M4 family is the ability to use EBS to create snapshots and easily spin up new instances by attaching EBS volume to a new instance. If you are not sure, start with `m4.2xlarge`.
 
-You can consider D2 family of EC2 instances for mostly write operations. The D2 family offers the highest throughput for cost. If you are keeping a lot of log based or even approaching big data uses cases, this might be a great option for high throughput. 
+You can consider D2 family of EC2 instances for mostly write operations. The D2 family offers the highest throughput for cost. If you are keeping a lot of log based or even approaching big data uses cases, this might be a great option for high throughput (mostly writes and mostly batch reads). 
 
 
 ## CPU
@@ -41,10 +41,12 @@ You need at least 4 cores but ***prefer 8 cores for a production machine***. Com
 ***Do not use less than 8GB of memory for the JVM.*** The more RAM the better. SSTable are first stored in memory and then written to disk sequentially. The larger the SSTable the less scanning that needs to be done while reading and determining if a key is in an SSTable using a bloom filter.  In the EC2 world this equates to an `m4.xlarge` (16GB of memory), and you need some memory for the OS, specifically the IO buffers.  The `i2.xlarge` and `d2.xlarge` are the smallest in their family and exceed the min memory requirement (and then some). 
 
 ## Networking:
-AWS EC2 has placement groups and enhanced networking which allow high-speed throughput for clustered software like Cassandra. This is where things get tricky in EC2. Networking is important to Cassandra due to replication of data. However, with most deployments an AZ is treated like a rack, and Cassandra tries to store replica data on nodes that are in a different rack (in EC2's case a different AZ). EC2 placement groups and enhanced networking only works per AZ. Thus the most common use case of Cassandra would not use enhanced networking (placement groups) at all. Now if you replicate higher than 2 then some replication will happen within the same AZ and placement groups (enhanced networking) could speed that up. Go ahead and use enhanced networking. 
+AWS EC2 has placement groups and enhanced networking which allow high-speed throughput for clustered software like Cassandra. This is where things get tricky in EC2. Networking is important to Cassandra due to replication of data. However, with most deployments an AZ is treated like a rack, and Cassandra tries to store replica data on nodes that are in a different rack (in EC2's case a different AZ). EC2 placement groups and enhanced networking only works per AZ. Thus the most common use case of Cassandra cluster network would not use enhanced networking (placement groups) at all. Now if you replicate higher than 2 then some replication will happen within the same AZ and placement groups (enhanced networking) could speed that up. Go ahead and use enhanced networking. 
 
 ## System configuration 
 Our images use CentOS7. A Linux variant based on RHEL. Most enterprises use RHEL and so will be familiar with CentOS. Amazon Linux is based on CentOS but not kept up with advances in systemd support. 
+
+The `limits.conf` file should be as configured as such.
 
 #### limits.conf
 ```
