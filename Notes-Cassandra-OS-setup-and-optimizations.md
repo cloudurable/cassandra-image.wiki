@@ -17,9 +17,9 @@ It makes sense if possible to have commit logs on a separate disk if using magne
 
 Magnetic disks in EC2 have greater throughput but less IOPS which is good for `SSTables` compaction but not good for random reads. 
 
-If you use RAID, RAID 0, which focuses on speed, is sufficient for Cassandra because Cassandra has replication and data-safety built-in. 
+If you use RAID, RAID 0, which focuses on speed, is sufficient for Cassandra because Cassandra has replication and data-safety built-in. With Cassandra 3.x you should use JBOD instead of RAID 0 for throughput speed.
 
-[XFS](https://en.wikipedia.org/wiki/XFS) is the preferred file system since it has very little size constraints (`sudo mkfs.xfs -K /dev/xvdb`) and excels at writing in parallel. 
+[XFS](https://en.wikipedia.org/wiki/XFS) is the preferred file system since it has very little size constraints (`sudo mkfs.xfs -K /dev/xvdb`) and excels at writing in parallel. If you need data a rest encryption, use encrypted EBS volumes.
 
 Until recently using Cassandra and AWS EBS was not a good idea. The latest generation of EBS-optimized instances offer a good mix of performance and for many use cases rivaling instance storage. 
 
