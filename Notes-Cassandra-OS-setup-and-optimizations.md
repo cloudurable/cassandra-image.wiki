@@ -9,6 +9,7 @@ Cassandra writes to four areas
 The compaction process of SSTable data makes heavy use of the disk.
 `LeveledCompactionStrategy` may need 10 to 20% overhead.
 `SizeTieredCompactionStrategy` worse case is 50% overhead needed to perform compaction.
+Keep this in mind while sizing disks. 
 
 It makes sense if possible to have commit logs on a separate disk if using magnetic disks. 
 `SSTables` are written to in streams but are read from using random access if data not found in cache.
