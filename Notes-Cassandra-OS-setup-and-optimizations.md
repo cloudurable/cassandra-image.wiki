@@ -12,10 +12,10 @@ The compaction process of SSTable data makes heavy use of the disk.
 Keep this in mind while sizing disks. If you are doing a high-update use case, `LeveledCompactionStrategy` is the best solution if you want to limit the total disk size used at any point in time and to optimize reads as the row will be spread across less (up to ten times less) SSTables. `LeveledCompactionStrategy` requires more IO and processing time for compactions. If in doubt, use `LeveledCompactionStrategy`.
 
 It makes sense if possible to have commit logs on a separate disk if using magnetic disks. 
-`SSTables` are written to in streams but are read from using random access if data not found in cache.
-`SSTables` can benefit from SSD drives. 
+`SSTables` are written to in streams but are read from using random access if data is not found in cache.
+`SSTables` can benefit from SSD drives due to random access. 
 
-Magnetic disks in EC2 have greater throughput but less IOPS which is good for `SSTables` compaction but not good for random reads. 
+Magnetic disks in EC2 have greater throughput but less IOPS which is good for `SSTables` compaction but not good for random reads. If in doubt, use SSD volumes.
 
 If you use RAID, RAID 0, which focuses on speed, is sufficient for Cassandra because Cassandra has replication and data-safety built-in. With Cassandra 3.x you should use JBOD instead of RAID 0 for throughput speed.
 
