@@ -7,5 +7,5 @@ The `cassandra-image` project packages [systemd utilities](http://cloudurable.co
 * to monitor ***Cassandra*** stats and send them to [AWS CloudWatch Metrics](http://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ec2-metricscollected.html)
 
 
-The [cassandra-image](https://github.com/cloudurable/cassandra-image) project uses the [Cassandra cloud project](https://github.com/cloudurable/cassandra-cloud) to configure instances. 
+The [cassandra-image](https://github.com/cloudurable/cassandra-image) project uses the [Cassandra cloud project](https://github.com/cloudurable/cassandra-cloud) to configure Cassandra running in instances. 
 
