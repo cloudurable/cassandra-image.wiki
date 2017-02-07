@@ -258,5 +258,5 @@ node1 | SUCCESS => {
 ## Resources
 
 * http://www.slideshare.net/DataStax/cassandra-backups-and-restorations-using-ansible-joshua-wickman-knewton-c-summit-2016
-
 * https://sysadmincasts.com/episodes/45-learning-ansible-with-vagrant-part-2-4
+* https://github.com/cloudurable/cassandra-image
