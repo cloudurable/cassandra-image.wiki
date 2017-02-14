@@ -17,6 +17,10 @@ cp "$PWD/resources/server/certs/"* ~/.ssh
 
 ## Create a bastion server
 
+Eventually we would like to use a ***bastion server*** that is a ***public subnet*** to send commands to our Cassandra nodes that are in a ***private subnet***. 
+
+We added a ***bastion server*** to our Vagrant config as follows:
+
 #### Vagrantfile
 
 ```ruby
