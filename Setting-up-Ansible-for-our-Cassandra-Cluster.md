@@ -7,13 +7,27 @@ In order to use Ansible, we will need to setup ssh keys as Ansible uses ssh inst
 ```sh
 CLUSTER_NAME=test
 ...
-ssh-keygen -t rsa -C "your_email@example.com" -N "" -C "setup for cloud" -f "$PWD/resources/server/certs/${CLUSTER_NAME}_rsa"
+ssh-keygen -t rsa -C "your_email@example.com" -N "" -C "setup for cloud" \
+ -f "$PWD/resources/server/certs/${CLUSTER_NAME}_rsa"
 
 chmod 700 "$PWD/resources/server/certs/"*
 cp "$PWD/resources/server/certs/"* ~/.ssh
 ...
 
 ```
+
+Let's break that down. 
+
+We use ssh-keygen to create a private key that we will use to log into our boxes.
+
+#### ssh-keygen to create private key for ssh
+```
+ssh-keygen -t rsa -C "your_email@example.com" -N "" -C "setup for cloud" \
+ -f "$PWD/resources/server/certs/${CLUSTER_NAME}_rsa"
+```
+
+LEFT OFF HERE.
+
 
 ## Create a bastion server
 
