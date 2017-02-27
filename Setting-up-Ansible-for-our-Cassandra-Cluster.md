@@ -37,16 +37,17 @@ Then we restrict the access to the file of the key otherwise ansible, ssh and sc
 #### Change the access of the key
 ```
 
-chmod 700 "$PWD/resources/server/certs/"*
+chmod 400 "$PWD/resources/server/certs/"*
 
 ```
-
-(Should the above be 400?)
+The above `chmod 400` changes the cert files so only the owner can read the file. This makes sense. The certification file should be private to the user. 
 
 #### Copy keys to area where it will be copied by provisioning
 ```
 cp "$PWD/resources/server/certs/"* ~/.ssh
 ```
+
+The above just puts the files where are provisioners (we use Packer and Vagrant) can pick them up and deploy them with the image. 
 
 Locally we are using Vagrant to launch a cluster to do some tests on our laptop. 
 We also use Packer and *aws* command line tools to create EC2 AMIs (and Docker images), but that is not covered in this article. 
