@@ -10,14 +10,14 @@ In order to use Ansible, we will need to setup ssh keys as Ansible uses ssh inst
 
 The tool ***ssh-keygen*** manages authentication keys for ***ssh***(secure shell).  The utility ***ssh-keygen*** generates RSA or DSA keys for SSH (secure shell) protocol version 1 and 2.  You can specify the key type with the -t option. 
 
-#### bin/setupkeys-cassandra-security.sh
+#### setup key script bin/setupkeys-cassandra-security.sh
 ```sh
 CLUSTER_NAME=test
 ...
 ssh-keygen -t rsa -C "your_email@example.com" -N "" -C "setup for cloud" \
  -f "$PWD/resources/server/certs/${CLUSTER_NAME}_rsa"
 
-chmod 700 "$PWD/resources/server/certs/"*
+chmod 400 "$PWD/resources/server/certs/"*
 cp "$PWD/resources/server/certs/"* ~/.ssh
 ...
 
@@ -27,13 +27,14 @@ Let's break that down.
 
 We use ***ssh-keygen*** to create a private key that we will use to log into our boxes.
 
-#### ssh-keygen to create private key for ssh
+#### Use ssh-keygen to create private key for ssh
 ```
 ssh-keygen -t rsa -C "your_email@example.com" -N "" -C "setup for cloud" \
  -f "$PWD/resources/server/certs/${CLUSTER_NAME}_rsa"
 ```
 
 Then we restrict the access to the file of the key otherwise ansible, ssh and scp (secure copy) will not let us use it. 
+
 #### Change the access of the key
 ```
 
@@ -47,16 +48,16 @@ The above `chmod 400` changes the cert files so only the owner can read the file
 cp "$PWD/resources/server/certs/"* ~/.ssh
 ```
 
-The above just puts the files where are provisioners (we use Packer and Vagrant) can pick them up and deploy them with the image. 
+The above just puts the files where our provisioners (Packer and Vagrant) can pick them up and deploy them with the image. 
 
 Locally we are using Vagrant to launch a cluster to do some tests on our laptop. 
 We also use Packer and *aws* command line tools to create EC2 AMIs (and Docker images), but that is not covered in this article. 
 
 ## Create a bastion server
 
-Eventually we would like to use a ***bastion server*** that is a ***public subnet*** to send commands to our Cassandra nodes that are in a ***private subnet*** in EC2. For local testing we setup a bastion server, which is really well explained in this [guide to Vagrant and Ansible](https://sysadmincasts.com/episodes/45-learning-ansible-with-vagrant-part-2-4). 
+Eventually, we would like to use a ***bastion server*** that is a ***public subnet*** to send commands to our Cassandra nodes that are in a ***private subnet*** in EC2. For local testing we setup a bastion server, which is really well explained in this [guide to Vagrant and Ansible](https://sysadmincasts.com/episodes/45-learning-ansible-with-vagrant-part-2-4). 
 
-We used [Learning Ansible with Vagrant (Part 2/4)](Learning Ansible with Vagrant (Part 2/4)) as a guide for some of the setup we performed. It is a good source of Ansible and Vagrant knowledge for DevOps. Their ***mgmt*** node corresponds to what we call a ***bastion*** server.  Notable difference is we are using CentOS 7 not Ubuntu, and we made some slight syntax updates to some of the Ansible commands that we are using.
+We used [Learning Ansible with Vagrant (Part 2/4)](Learning Ansible with Vagrant (Part 2/4)) as a guide for some of the set up performed in this article. It is a good source of Ansible and Vagrant knowledge for DevOps. Their ***mgmt*** node corresponds to what we call a ***bastion*** server.  Notable difference is we are using CentOS 7 not Ubuntu, and we made some slight syntax updates to some of the Ansible commands that we are using (we use a later version of Ansible).
 
 We added a ***bastion server*** to our Vagrant config as follows:
 
@@ -128,7 +129,7 @@ echo RUNNING TUNE OS
 The provision script `002-hosts.sh` configures `/etc/ssh/sshd_config/sshd_config` to allow public key auth.
 Then it restarts the daemon for ssh communication `sshd`.
 
-LEFT OFF HERE.
+Let's look at the 002-hosts.sh provision script. You can see some remnants from the last article where we setup `csqlsh`, and then it gets to business setting up sshd (secure server shell daemon). 
 
 #### scripts/002-hosts.sh
 ```
@@ -141,7 +142,7 @@ set -e
 mkdir ~/.cassandra
 cp ~/resources/home/.cassandra/cqlshrc ~/.cassandra/cqlshrc
 
-## Allow password login to ssh.
+## Allow pub key login to ssh.
 sed -ie 's/#PubkeyAuthentication no/PubkeyAuthentication yes/g' /etc/ssh/sshd_config
 
 ## System control restart sshd daemon to take sshd_config into effect.
@@ -161,7 +162,33 @@ cat >> /etc/hosts <<EOL
 EOL
 ```
 
+This setup is fairly specific to our Vagrant setup at this point. To simplify access to the servers that hold the different Cassandra nodes, the `002-hosts.sh` creates an `\etc\hosts\` file on the bastion server. 
 
+With our certification keys added to sshd config and our hosts configured (and our inventory.ini file shipped), we can start using ansible from our bastion server. 
+
+This reminds me, we did not talk about the inventory.ini file. 
+
+Ansible has a `ansible.cfg` file, and an `inventory.ini` file. When you run `ansible`, it checks for `ansible.cfg` in the current working directory, then your home directory, and then for a  master config file (`/etc/ansible`). We created a `inventory.ini` file which lives under `~\github\cassandra-image\resources\home`, which gets mapped to `\vagrant\resources\home` on the virtual machines (node0, bastion, node1, and node2). A provision script moves the `inventory.ini` file to its proper location (`sudo cp /vagrant/resources/home/inventory.ini /etc/ansible/hosts`). 
+
+The `inventory.ini` contains servers that you want to manage with Ansible. A couple things are going on here, we have a `bastion` group, this is for our `bastion` server, next we have the `nodes` group, and it is made up of node0, node1, and node2. 
+
+Let's see what the inventory.ini file actually looks like.
+
+#### inventory.ini that gets copied to Ansible master list on Bastion
+```
+[bastion]
+bastion
+
+
+[nodes]
+node0
+node1
+node2
+```
+
+Once we provision our cluster, we can log into bastion and start executing ansible commands. 
+
+Let's login. 
 
 #### Working with ansible from bastion
 
@@ -169,7 +196,10 @@ EOL
 $ vagrant ssh bastion
 ```
 
+So we don't have to keep logging in, and passing our cert key, let's start up an `ssh-agent` and add our cert key 
+`ssh-add ~/.ssh/test_rsa` to the agent. 
 
+The `ssh-agent` is a utility to hold private keys used for public key authentication (RSA, DSA, ECDSA, Ed25519) so you don't have to keep passing the keys around.	The `ssh-agent` is usually started in the beginning of a login session. Other programs (scp, ssh, ansible) are started as clients to the ssh-agent utility.
 
 First setup ssh-agent and add keys to it.
 
@@ -178,6 +208,12 @@ First setup ssh-agent and add keys to it.
 $ ssh-agent bash
 $ ssh-add ~/.ssh/test_rsa
 ```
+
+Now that the agent is running and our keys are added, we can use ansible without passing it the certification key.
+
+Let's verify connectivity, by pinging some of these machines. Let's ping the node0. Then let's ping all of the `nodes`.
+
+Let's use the ansible ping command to ping the node0 server.
 
 #### Ansible Ping server
 ```sh
@@ -193,7 +229,7 @@ node0 | SUCCESS => {
 
 ```
 
-
+Now let's ping all of the nodes.
 
 #### Ansible Ping servers
 
@@ -217,6 +253,50 @@ node1 | SUCCESS => {
 }
 
 ```
+
+Looks like bastion is able to run ansible against all of the servers. 
+
+In order to make this happen, we had to tell the other servers about our certification keys. We did this with an ansible playbook as follows:
+
+#### Ansible playbook getting invoked from Vagrant.
+```
+
+Vagrant.configure("2") do |config|
+
+
+  config.vm.box = "centos/7"
+
+
+  # Define Cassandra Nodes
+  (0..numCassandraNodes-1).each do |i|
+
+        port_number = i + 4
+        ip_address = "192.168.50.#{port_number}"
+        seed_addresses = "192.168.50.4,192.168.50.5,192.168.50.6"
+        config.vm.define "node#{i}" do |node|
+            node.vm.network "private_network", ip: ip_address
+            node.vm.provider "virtualbox" do |vb|
+                   vb.memory = "2048"
+                   vb.cpus = 4
+            end
+            ...
+
+            node.vm.provision "ansible" do |ansible|
+                  ansible.playbook = "playbooks/ssh-addkey.yml"
+            end
+        end
+  end
+```
+
+Notice the line `node.vm.provision "ansible" do |ansible|` and `ansible.playbook = "playbooks/ssh-addkey.yml"`.
+
+If you are new to Vagrant and the above just is not making sense, please watch [Vagrant Crash Course](https://sysadmincasts.com/episodes/42-crash-course-on-vagrant-revised). It is by the same folks (guy) who created the Ansible series. 
+
+Ansible playbooks are like configuration playbooks. You can perform tons of operations that are important for DevOps (like yum installing software, specific tasks to Cassandra, etc.). 
+
+> Playbooks are Ansible’s configuration, deployment, and orchestration language. They can describe a policy you want your remote systems to enforce, or a set of steps in a general IT process. 
+> --[Ansible Playbook documentation](http://docs.ansible.com/ansible/playbooks.html).
+
 
 ## Setting up my MacOSX to run Ansible against instances
 
