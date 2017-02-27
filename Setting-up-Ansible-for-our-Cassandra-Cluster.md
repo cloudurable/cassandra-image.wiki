@@ -40,8 +40,13 @@ chmod 700 "$PWD/resources/server/certs/"*
 
 (Should the above be 400?)
 
+#### Copy keys to area where it will be copied by provisioning
+```
+cp "$PWD/resources/server/certs/"* ~/.ssh
+```
 
-LEFT OFF HERE.
+Locally we are using Vagrant to launch a cluster to do some tests on our laptop. 
+We also use Packer and *aws* command line tools to create EC2 AMIs (and Docker images). 
 
 
 ## Create a bastion server
