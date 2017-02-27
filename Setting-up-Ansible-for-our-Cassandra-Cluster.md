@@ -1,5 +1,12 @@
 [Ansible](https://www.ansible.com/) is an essential ***DevOps*** tool for managing backups and rolling upgrades Cassandra in AWS/EC2. A nice aspect of Ansible is that it uses ssh so you do not have to install an agent to use Ansible. 
 
+https://dzone.com/articles/setting-up-a-cassandra-cluster-with-vagrant
+http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html
+
+https://dzone.com/articles/setting-up-a-cassandra-cluster-with-ssl
+http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html
+
+
 ## Create key for test cluster
 
 In order to use Ansible, we will need to setup ssh keys as Ansible uses ssh instead of running an agent on each server like Chef and Puppet. 
