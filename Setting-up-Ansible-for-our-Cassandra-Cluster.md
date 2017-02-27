@@ -1,12 +1,6 @@
 [Ansible](https://www.ansible.com/) is an essential ***DevOps*** tool for managing backups and rolling upgrades Cassandra in AWS/EC2. A nice aspect of Ansible is that it uses ssh so you do not have to install an agent to use Ansible. 
 
-The first article in this series was about setting up a Cassandra [cluster with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (also appeared on DZone with some additional content [DZone Setting up a Cassandra Cluster with Vagrant](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-vagrant). The second article in this series was about [setting up SSL for a Cassandra cluster using Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (which also appeared with more content as [DZone Setting up a Cassandra Cluster with SSL](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-ssl)).
-
-
-
-
-
-
+The first article in this series was about setting up a Cassandra [cluster with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (also appeared on DZone with some additional content [DZone Setting up a Cassandra Cluster with Vagrant](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-vagrant). The second article in this series was about [setting up SSL for a Cassandra cluster using Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (which also appeared with more content as [DZone Setting up a Cassandra Cluster with SSL](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-ssl)). You don't actually need those articles to follow along, but they might provide a lot of context. You can find the source for the first and second article at our [Cloudurable Cassandra Image for Docker, AWS and Vagrant](https://github.com/cloudurable/cassandra-image).
 
 
 ## Create key for test cluster
@@ -55,8 +49,7 @@ cp "$PWD/resources/server/certs/"* ~/.ssh
 ```
 
 Locally we are using Vagrant to launch a cluster to do some tests on our laptop. 
-We also use Packer and *aws* command line tools to create EC2 AMIs (and Docker images). 
-
+We also use Packer and *aws* command line tools to create EC2 AMIs (and Docker images), but that is not covered in this article. 
 
 ## Create a bastion server
 
