@@ -8,7 +8,7 @@ The first article in this series was about setting up a Cassandra [cluster with 
 In order to use Ansible, we will need to setup ssh keys as Ansible uses ssh instead of running an agent on each server like Chef and Puppet. 
 
 
-The tool ***ssh-keygen*** manages authentication keys for ssh(1).  The utility ***ssh-keygen*** generates RSA or DSA keys for SSH (secure shell) protocol version 1 and 2.  You can specify the key type with the -t option. 
+The tool ***ssh-keygen*** manages authentication keys for ***ssh***(secure shell).  The utility ***ssh-keygen*** generates RSA or DSA keys for SSH (secure shell) protocol version 1 and 2.  You can specify the key type with the -t option. 
 
 #### bin/setupkeys-cassandra-security.sh
 ```sh
@@ -33,7 +33,7 @@ ssh-keygen -t rsa -C "your_email@example.com" -N "" -C "setup for cloud" \
  -f "$PWD/resources/server/certs/${CLUSTER_NAME}_rsa"
 ```
 
-Then we restrict the access of the key otherwise ansible, ssh and scp (secure copy will not let us use it. 
+Then we restrict the access to the file of the key otherwise ansible, ssh and scp (secure copy) will not let us use it. 
 #### Change the access of the key
 ```
 
