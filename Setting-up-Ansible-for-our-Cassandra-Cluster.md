@@ -109,6 +109,9 @@ This is to get around the problem of needing to verify nodes, and getting this: 
 
 
 ## Modify the Vagrant provision script 
+Since we are using provision files to create different types of images (Docker, EC2 AMI, Vagrant/VirtualBox), then we use a provision script specific to ***vagrant***.
+
+In this vagrant provision script, we call another provision script to setup a hosts file.
 
 #### 000-vagrant-provision.sh
 ```
@@ -120,6 +123,11 @@ scripts/002-hosts.sh
 echo RUNNING TUNE OS
 
 ```
+
+The provision script `002-hosts.sh` configures `/etc/ssh/sshd_config/sshd_config` to allow public key auth.
+Then it restarts the daemon for ssh communication `sshd`.
+
+LEFT OFF HERE.
 
 #### scripts/002-hosts.sh
 ```
@@ -133,7 +141,6 @@ mkdir ~/.cassandra
 cp ~/resources/home/.cassandra/cqlshrc ~/.cassandra/cqlshrc
 
 ## Allow password login to ssh.
-sed -ie 's/PasswordAuthentication no/PasswordAuthentication yes/g' /etc/ssh/sshd_config
 sed -ie 's/#PubkeyAuthentication no/PubkeyAuthentication yes/g' /etc/ssh/sshd_config
 
 ## System control restart sshd daemon to take sshd_config into effect.
