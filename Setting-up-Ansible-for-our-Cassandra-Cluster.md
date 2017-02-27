@@ -53,7 +53,9 @@ We also use Packer and *aws* command line tools to create EC2 AMIs (and Docker i
 
 ## Create a bastion server
 
-Eventually we would like to use a ***bastion server*** that is a ***public subnet*** to send commands to our Cassandra nodes that are in a ***private subnet***. 
+Eventually we would like to use a ***bastion server*** that is a ***public subnet*** to send commands to our Cassandra nodes that are in a ***private subnet*** in EC2. For local testing we setup a bastion server, which is really well explained in this [guide to Vagrant and Ansible](https://sysadmincasts.com/episodes/45-learning-ansible-with-vagrant-part-2-4). 
+
+We used [Learning Ansible with Vagrant (Part 2/4)](Learning Ansible with Vagrant (Part 2/4)) as a guide for some of the setup we performed. It is a good source of Ansible and Vagrant knowledge for DevOps. Their ***mgmt*** node corresponds to what we call a ***bastion*** server.  Notable difference is we are using CentOS 7 not Ubuntu, and we made some slight syntax updates to some of the Ansible commands that we are using.
 
 We added a ***bastion server*** to our Vagrant config as follows:
 
@@ -95,6 +97,16 @@ We added a ***bastion server*** to our Vagrant config as follows:
                 chown -R vagrant:vagrant /home/vagrant
             SHELL
 ```
+
+The bastion server which could be on a public subnet in AWS in a VPC uses the `ssh-keyscan` to add nodes that we setup in the host file into `/home/vagrant/.ssh/known_hosts`.
+
+#### Running ssh-keyscan
+```
+ssh-keyscan node0 node1 node2  >> /home/vagrant/.ssh/known_hosts
+```
+
+This is to get around the problem of needing to verify nodes, and getting this: `The authenticity of host ... can't be established. ... Are you sure you want to continue connecting (yes/no)? no` when we are trying to run ansible command line tools.
+
 
 ## Modify the Vagrant provision script 
 
