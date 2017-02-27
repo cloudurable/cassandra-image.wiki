@@ -4,6 +4,9 @@
 
 In order to use Ansible, we will need to setup ssh keys as Ansible uses ssh instead of running an agent on each server like Chef and Puppet. 
 
+
+The tool ***ssh-keygen*** manages authentication keys for ssh(1).  The utility ***ssh-keygen*** generates RSA or DSA keys for SSH (secure shell) protocol version 1 and 2.  You can specify the key type with the -t option. 
+
 #### bin/setupkeys-cassandra-security.sh
 ```sh
 CLUSTER_NAME=test
@@ -19,13 +22,24 @@ cp "$PWD/resources/server/certs/"* ~/.ssh
 
 Let's break that down. 
 
-We use ssh-keygen to create a private key that we will use to log into our boxes.
+We use ***ssh-keygen*** to create a private key that we will use to log into our boxes.
 
 #### ssh-keygen to create private key for ssh
 ```
 ssh-keygen -t rsa -C "your_email@example.com" -N "" -C "setup for cloud" \
  -f "$PWD/resources/server/certs/${CLUSTER_NAME}_rsa"
 ```
+
+Then we restrict the access of the key otherwise ansible, ssh and scp (secure copy will not let us use it. 
+#### Change the access of the key
+```
+
+chmod 700 "$PWD/resources/server/certs/"*
+
+```
+
+(Should the above be 400?)
+
 
 LEFT OFF HERE.
 
