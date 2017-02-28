@@ -458,6 +458,19 @@ node1 | SUCCESS => {
 
 ```
 
+### Using ansible to run nodetool on node servers
+
+You may recall from the first article that we would log into the servers (`vagrant ssh node0`) and then 
+check that they could see the other nodes with `nodetool describecluster`. We could run this command with all three servers (from `bastion` or on our dev laptop) with ansible.
+
+Let's use ansible to run `describecluster` against all of the nodes.
+#### Ansible running nodetool against all nodes
+```
+ansible nodes -a "/opt/cassandra/bin/nodetool describecluster"
+```
+
+
+
 
 
 ## Resources
