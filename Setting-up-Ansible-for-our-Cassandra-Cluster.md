@@ -469,8 +469,16 @@ Let's use ansible to run `describecluster` against all of the nodes.
 ansible nodes -a "/opt/cassandra/bin/nodetool describecluster"
 ```
 
+This allows us to quickly check the status of every node. 
+
+Let's say that we wanted to update a schema or do a rolling restart of our Cassandra nodes, which could be a very common task. Perhaps before the update, we want to decommission the node and back things up. To do this we could create an Ansible playbook. 
 
 
+[Ansible Playbooks](http://docs.ansible.com/ansible/playbooks_intro.html) are more powerful than executing ad hoc task execution, and are particularly powerful for managing a cluster of Cassandra servers.
+
+Playbooks allow for configuration management and multi-machine deployment to manage complex tasks like a rolling upgrade or schema updates or perhaps a weekly backup. 
+
+Playbooks are declarative configurations. Ansible Playbooks also orchestrate steps into a simpler task. This automation gets rid of a lot of manual ordered process, and allows for an immutable infrastructure. 
 
 
 ## Resources
