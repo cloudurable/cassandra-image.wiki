@@ -250,7 +250,52 @@ To build the AWS AMI, we use `packer build` as follows.
 $ packer build packer-ec2.json
 ```
 
+After the packer build completes, it will print out the name of the AMI image it created (`ami-6db33abc`).
 
+Starting up the an EC2 instance with the right, AMI id, IAM instance role, into the right subnet, using the right security groups, with the right key name can be tedious. Instead of using the AWS console, we use the aws command line. 
 
+### Automating EC2 image creation
+```sh
+#!/bin/bash
+set -e
 
+source bin/ec2-env.sh
 
+instance_id=$(aws ec2 run-instances --image-id "$AMI_CASSANDRA" --subnet-id  "$SUBNET_CLUSTER" \
+ --instance-type m4.large --iam-instance-profile "Name=$IAM_PROFILE_CASSANDRA" \
+ --associate-public-ip-address --security-group-ids "$VPC_SECURITY_GROUP" \
+ --key-name "$KEY_NAME_CASSANDRA" | jq --raw-output .Instances[].InstanceId)
+
+echo "${instance_id} is being created"
+
+aws ec2 wait instance-exists --instance-ids "$instance_id"
+
+aws ec2 create-tags --resources "${instance_id}" --tags Key=Name,Value="${EC2_INSTANCE_NAME}"
+
+echo "${instance_id} was tagged waiting to login"
+
+aws ec2 wait instance-status-ok --instance-ids "$instance_id"
+
+bin/login-ec2-cassandra.sh
+
+```
+
+All of the ids for the servers AWS resources we need to refer to are in `scripts/ec2-ens.sh`.
+Notice that all of our AWS/EC2 shell scripts load this env file `source bin/ec2-env.sh` as follows:.
+
+#### bin/ec2-env.sh
+```sh
+#!/bin/bash
+set -e
+
+export AMI_CASSANDRA=ami-6db33abc
+export VPC_SECURITY_GROUP=sg-a8653123
+
+export SUBNET_CLUSTER=subnet-dc0f2123
+export KEY_NAME_CASSANDRA=cloudurable-us-west-2
+export PEM_FILE="${HOME}/.ssh/${KEY_NAME_CASSANDRA}.pem"
+export IAM_PROFILE_CASSANDRA=IAM_PROFILE_CASSANDRA
+export EC2_INSTANCE_NAME=cassandra-node
+```
+
+Note that we created an AWS [key pair](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html) called `cloudurable-us-west-2`. You will need to create a [VPC security group with ssh access](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-network-security.html). You should lock it down to only accept ssh connections from your IP. At this stage, you can use a default VPC, and for now use a public subnet. 
