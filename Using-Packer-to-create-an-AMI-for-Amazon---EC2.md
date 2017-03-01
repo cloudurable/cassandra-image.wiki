@@ -540,7 +540,7 @@ $ ssh-add ~/.ssh/cloudurable-us-west-2.pem
 
 #### Pass dynamic list to ansible use user centos
 ```sh
-$ ansible -i ansible-ec2/ec2.py  key_cloudurable_us_west_2  -u centos  -m ping
+$ ansible -i ansible-ec2/ec2.py  tag_Name_cassandra_node  -u centos  -m ping
 54.218.113.95 | SUCCESS => {
     "changed": false, 
     "ping": "pong"
@@ -550,7 +550,7 @@ $ ansible -i ansible-ec2/ec2.py  key_cloudurable_us_west_2  -u centos  -m ping
 
 #### Pass dynamic list to ansible use user ansible
 ```sh
-$ ansible -i ansible-ec2/ec2.py  key_cloudurable_us_west_2  -u ansible  -m ping
+$ ansible -i ansible-ec2/ec2.py  tag_Name_cassandra_node  -u ansible  -m ping
 54.218.113.95 | SUCCESS => {
     "changed": false, 
     "ping": "pong"
@@ -558,9 +558,45 @@ $ ansible -i ansible-ec2/ec2.py  key_cloudurable_us_west_2  -u ansible  -m ping
 ```
 Often DevOps tasks require you to manage different machines, Ubuntu, CoreOS, CentOS, RedHat, Debian, AmazonLinux, they will have different users to log in with. It is a good idea to create a common user like `ansible` to run `ansible` commands. 
 
+The AWS inventory list command uses security groups, VPC ids, instance id, image type, EC2 tags, AZ, scalling groups, region and more to group EC2 instances to run ansible commands against, which is very flexible for DevOps operations.
+
+Let's see a list of all of the tags our one Cassandra EC2 instance is exposed under. 
+
+#### Show all ansible groups that our Cassandra EC2 instance can be accessed by
+```sh
+./ansible-ec2/ec2.py  | jq "keys"
+[
+  "_meta", 
+  "ami_6db4410e",             //by AMI
+  "ec2",                      //All ec2 instances
+  "i-754a8a4f693b58d1b",      //by instance id
+  "key_cloudurable_us_west_2",//by key pair
+  "security_group_allow_ssh", //by security group
+  "tag_Name_cassandra_node",  //by EC2 tag
+  "type_m4_large",            //by EC2 instance type
+  "us-west-2",                //by Region
+  "us-west-2c",               //by AZ Availability Zone
+  "vpc_id_vpc_c78000a0"       //by VPC Virtual Private Cloud
+]
+
+```
+You can use any of these ansible groups to ping a set of servers.
+Let's ping every server (we only have one) in the us-west-2 region.
+
+#### Ping all servers in the us-west-2 region
+```sh
+$ ansible -i ansible-ec2/ec2.py  us-west-2  -u ansible  -m ping
+54.218.113.95 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+```
 
 ### Conclusion
 TBD
+
+#### Authors
+Written by R. Hightower and JP Azar. 
 
 ## Resources
 
