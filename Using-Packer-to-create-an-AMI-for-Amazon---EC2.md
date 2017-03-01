@@ -287,6 +287,7 @@ aws ec2 wait instance-status-ok --instance-ids "$instance_id"
 bin/login-ec2-cassandra.sh
 
 ```
+Notice we use the `aws ec2 wait` to ensure the instance is ready before we tag it and before we log into it. 
 
 All of the ids for the servers AWS resources we need to refer to are in `scripts/ec2-ens.sh`.
 Notice that all of our AWS/EC2 shell scripts load this env file `source bin/ec2-env.sh` as follows:
@@ -325,6 +326,18 @@ ssh -i  "$PEM_FILE"  centos@`bin/get-IP-cassandra.sh`
 
 ```
 
-Ensure you create a key pair in AWS. Copy it to ~/.ssh and then [run `chmod 400` on the pem file](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AccessingInstancesLinux.html).
+Ensure you create a key pair in AWS. Copy it to `~/.ssh` and then [run `chmod 400` on the pem file](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AccessingInstancesLinux.html). Note the above script uses `bin/get-IP-cassandra.sh` to get the IP address of the server as follows:
+
+#### bin/get-IP-cassandra.sh
+```sh
+#!/bin/bash
+set -e
+
+source bin/ec2-env.sh
+
+aws ec2 describe-instances --filters  "Name=tag:Name,Values=${EC2_INSTANCE_NAME}" \
+| jq --raw-output .Reservations[].Instances[].PublicIpAddress
+
+```
  
 
