@@ -6,7 +6,7 @@ The first article in this series was about setting up a Cassandra [cluster with 
 
 You don't actually need those articles to follow along, but they might provide a lot of context. You can find the source for the first and second article at our [Cloudurable Cassandra Image for Packer, EC2, Docker, AWS and Vagrant](https://github.com/cloudurable/cassandra-image). In later articles, we will setup a working cluster in AWS using VPCs, Subnets, Availability Zones and Placement groups. 
 
-### Packer EC2 support
+### Packer EC2 support and Ansible
 
 [Packer](https://www.packer.io/) is used to creating machine and container images for multiple platforms from a single source configuration. We use Packer to create AWS EC2 AMIs (images) and docker images. Packer like Vagrant is from [HashiCorp](https://www.hashicorp.com/). [Packer can use Ansible playbooks](https://www.packer.io/docs/provisioners/ansible-local.html). 
 
@@ -422,6 +422,16 @@ Mar 01 02:30:45 ip-172-31-5-57 systemd-cloud-watch[5241]: repeater INFO: 2017/03
 
 Notice that we use `systemctl status systemd-cloud-watch`, `systemctl status cassandra`, and `systemctl status metricsd` to ensure it is all working. 
 
+### Ansible and EC2
+
+Although we have base images, since Cassandra is stateful, we will want the ability to update the images in place. 
+
+The options for configuration and orchestration management are endless (Puppet, Chef, Boto, etc.). This article and Cloudrable uses Ansible for many of these tasks. Ansible is an agentless architecture and works over ssh as we covered in our last article. There are some very nice Ansible/AWS integrations which will try to cover in future articles.
+
+The Ansible framework allows DevOps staff to run commands against Amazon EC2 instances as soon as they are available. This is very suitable for provisioning hosts in a Cassandra cluster as well as performing routing tasks like replacing a failed node, backing up a node, profiling, performing a rolling upgrade and more.
+
+Since Ansible relies `ssh`, we should make sure that `ssh` is working for us.
+
 ### Debugging possible ssh problems before we get started with ansible
 
 Before you go about using ansible with AWS/EC2 to manage your Cassandra clusters, you have to make sure that you can in fact connect with ssh. 
@@ -486,7 +496,6 @@ $ ssh-add ~/.ssh/test_rsa
 54.218.113.95 ansible_user=ansible
 ```
 
-
 The above tells ansible that this server 54.218.113.95 exists, and it is in the group `aws-nodes`.
 (Remember we looked up the IP of the Cassandra EC2 instance using `bin/get-IP-cassandra.sh`).
 
@@ -504,11 +513,14 @@ $ ansible aws-nodes -m ping
 ### Dynamic inventory
 
 When using Amazon Web Services EC2, you could be managing several groups of servers. EC2 allows you to use placement groups, autoscale groups, security groups, and tags to organize and manage your instances. AWS EC2 is rich with meta-data about the instances.
- If you are running Dev, QA, production or even green/blue deploys with CI and CD, you will be running many hosts over time. Hosts can come and go in EC2.  Because of the ephemeral nature of hosts, ansbile allows you to use external scripts to manage ansible inventory lists. There is such an [ansible inventory script for AWS EC2](http://docs.ansible.com/ansible/intro_dynamic_inventory.html#example-aws-ec2-external-inventory-script). 
+
+If you are running Dev, QA, production or even green/blue deploys with CI and CD, you will be running many hosts over time. Hosts can come and go in EC2.  Because of the ephemeral nature of hosts, ansbile allows you to use external scripts to manage ansible inventory lists. There is such an [ansible inventory script for AWS EC2](http://docs.ansible.com/ansible/intro_dynamic_inventory.html#example-aws-ec2-external-inventory-script). 
+
+As you can imagine if you are doing DevOps, ***ansible AWS EC2 dynamic inventory*** is a must. 
 
 You can set up AWS via your `~/.aws/config` and `~/.aws/credentials` files, and if you installed the aws command line, then you likely have this setup or the requisite environment variables. 
 
-To use Ansible’s -i command line option and specify the path to the script.
+To use Ansible's -i command line option and specify the path to the script.
 
 Before we do that, we need to download the [ec2 ansible inventory script](https://aws.amazon.com/blogs/apn/getting-started-with-ansible-and-dynamic-amazon-ec2-inventory-management/) and mark it executable.
 
@@ -544,10 +556,7 @@ $ ansible -i ansible-ec2/ec2.py  key_cloudurable_us_west_2  -u ansible  -m ping
     "ping": "pong"
 }
 ```
-
-If you manage different machines, Ubuntu, CoreOS, CentOS, RedHat, Debian, AmazonLinux, they will have different
-users to log in with. It is a good idea to create a common user like `ansible` to run `ansible` commands. 
-
+Often DevOps tasks require you to manage different machines, Ubuntu, CoreOS, CentOS, RedHat, Debian, AmazonLinux, they will have different users to log in with. It is a good idea to create a common user like `ansible` to run `ansible` commands. 
 
 
 ### Conclusion
