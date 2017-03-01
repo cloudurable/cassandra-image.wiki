@@ -268,7 +268,7 @@ Starting up the an EC2 instance with the right, AMI id, IAM instance role, into 
 
 Note to parse the JSON coming back from the ***aws command line** we use `jq`. Note that [jq](https://stedolan.github.io/jq/) is a lightweight command-line JSON processor. To download and install jq see the [jq download documents](https://stedolan.github.io/jq/download/). 
 
-#### bin/create-ec2-instance.sh
+#### bin/create-ec2-instance.sh Create an EC2 instance based on our new AMI from Packer
 ```sh
 #!/bin/bash
 set -e
@@ -298,7 +298,7 @@ Notice we use the `aws ec2 wait` to ensure the instance is ready before we tag i
 All of the ids for the servers AWS resources we need to refer to are in `scripts/ec2-ens.sh`.
 Notice that all of our AWS/EC2 shell scripts load this env file `source bin/ec2-env.sh` as follows:
 
-#### bin/ec2-env.sh
+#### bin/ec2-env.sh common AWS resources exposed as ENV Vars
 ```sh
 #!/bin/bash
 set -e
@@ -317,7 +317,7 @@ Replace the ids above with your subnet (`SUBNET_CLUSTER`), you key pair (`KEY_NA
 
 The login script (`login-ec2-cassandra.sh`) uses ssh to log into the instance, but to know what IP to use, it uses `get-IP-cassandra.sh`
 
-#### bin/login-ec2-cassandra.sh
+#### bin/login-ec2-cassandra.sh Log into new EC2 instance using ssh
 ```sh
 #!/bin/bash
 set -e
@@ -334,7 +334,7 @@ ssh -i  "$PEM_FILE"  centos@`bin/get-IP-cassandra.sh`
 
 Ensure you create a key pair in AWS. Copy it to `~/.ssh` and then [run `chmod 400` on the pem file](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AccessingInstancesLinux.html). Note the above script uses `bin/get-IP-cassandra.sh` to get the IP address of the server as follows:
 
-#### bin/get-IP-cassandra.sh
+#### bin/get-IP-cassandra.sh Get public IP address of new EC2 instance using aws cmdline
 ```sh
 #!/bin/bash
 set -e
