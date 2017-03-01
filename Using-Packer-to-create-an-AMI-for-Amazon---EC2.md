@@ -289,7 +289,7 @@ bin/login-ec2-cassandra.sh
 ```
 
 All of the ids for the servers AWS resources we need to refer to are in `scripts/ec2-ens.sh`.
-Notice that all of our AWS/EC2 shell scripts load this env file `source bin/ec2-env.sh` as follows:.
+Notice that all of our AWS/EC2 shell scripts load this env file `source bin/ec2-env.sh` as follows:
 
 #### bin/ec2-env.sh
 ```sh
@@ -305,6 +305,26 @@ export PEM_FILE="${HOME}/.ssh/${KEY_NAME_CASSANDRA}.pem"
 export IAM_PROFILE_CASSANDRA=IAM_PROFILE_CASSANDRA
 export EC2_INSTANCE_NAME=cassandra-node
 ```
-
 Note that we created an AWS [key pair](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html) called `cloudurable-us-west-2`. You will need to create a [VPC security group with ssh access](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-network-security.html). You should lock it down to only accept ssh connections from your IP. At this stage, you can use a default VPC, and for now use a public subnet. 
 Replace the ids above with your subnet (`SUBNET_CLUSTER`), you key pair (`KEY_NAME_CASSANDRA`), your AMI (`AMI_CASSANDRA`), and your IAM instance role (`IAM_PROFILE_CASSANDRA`). The IAM instance role should have access to create logs and metrics for CloudWatch. 
+
+The login script (`login-ec2-cassandra.sh`) uses ssh to log into the instance, but to know what IP to use, it uses `get-IP-cassandra.sh`
+
+#### bin/login-ec2-cassandra.sh
+```sh
+#!/bin/bash
+set -e
+
+source bin/ec2-env.sh
+
+if [ ! -f "$PEM_FILE" ]; then
+    echo "Put your key file $PEM_FILE in your .ssh directory."
+    exit 1
+fi
+ssh -i  "$PEM_FILE"  centos@`bin/get-IP-cassandra.sh`
+
+```
+
+Ensure you create a key pair in AWS. Copy it to ~/.ssh and then [run `chmod 400` on the pem file](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AccessingInstancesLinux.html).
+ 
+
