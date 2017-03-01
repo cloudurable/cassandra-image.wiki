@@ -53,7 +53,7 @@ The [cassandra-image](https://github.com/cloudurable/cassandra-image) project ha
       ]
     },
     {
-      "type": "ansible-local",
+      "type": "ansible",
       "playbook_file": "playbooks/ssh-addkey.yml"
     }
   ]
@@ -63,7 +63,7 @@ The [cassandra-image](https://github.com/cloudurable/cassandra-image) project ha
 Notice that we are using a [packer `amazon-ebs` builder](https://www.packer.io/docs/builders/amazon-ebs.html) to build an AMI image based on our local dev boxes EC2 setup. 
 
 Also notice that we use a series of Packer provisioners. The [packer `file` provisioner](https://www.packer.io/docs/provisioners/file.html) can copy files or directories to a machine image. 
-The [packer `shell` provisioner](https://www.packer.io/docs/provisioners/shell.html) can run shell scripts. Lastly the [packer `ansible-local` provisioner](https://www.packer.io/docs/provisioners/ansible-local.html) can run ansible playbooks. We covered what `playbooks/ssh-addkey.yml` does in the previous article, but in short it sets up the keys so we use ansible with our Cassandra cluster nodes. 
+The [packer `shell` provisioner](https://www.packer.io/docs/provisioners/shell.html) can run shell scripts. Lastly the [packer `ansible` provisioner](https://www.packer.io/docs/provisioners/ansible-local.html) can run ansible playbooks. We covered what `playbooks/ssh-addkey.yml` does in the previous article, but in short it sets up the keys so we use ansible with our Cassandra cluster nodes. 
 
 ### Bash provisioning
 
