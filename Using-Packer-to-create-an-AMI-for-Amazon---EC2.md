@@ -252,9 +252,17 @@ $ packer build packer-ec2.json
 
 After the packer build completes, it will print out the name of the AMI image it created (`ami-6db33abc`).
 
-Starting up the an EC2 instance with the right, AMI id, IAM instance role, into the right subnet, using the right security groups, with the right key name can be tedious. Instead of using the AWS console, we use the aws command line. 
-
 ### Automating EC2 image creation
+Starting up the an EC2 instance with the right, AMI id, IAM instance role, into the right subnet, using the right security groups, with the right key name can be tedious. Instead of using the AWS console, we use the aws command line. We create four scripts to automate creating and connecting to EC2 instances: 
+
+* ***bin/ec2-env.sh*** - setups common AWS references to subnets, security groups, key pairs
+* ***bin/create-ec2-instance.sh*** - uses [aws command line](http://docs.aws.amazon.com/cli/latest/userguide/installing.html) to create an ec2 instance 
+* ***bin/login-ec2-cassandra.sh*** Uses ssh to log into Cassandra node we are testing
+* ***bin/get-IP-cassandra.sh*** Uses ***aws command line*** to get the public IP address of the cassandra instance
+
+Note to parse the JSON coming back from the ***aws command line** we use `jq`. Note that [jq](https://stedolan.github.io/jq/) is a lightweight command-line JSON processor. To download and install jq see the [jq download documents](https://stedolan.github.io/jq/download/). 
+
+#### bin/create-ec2-instance.sh
 ```sh
 #!/bin/bash
 set -e
