@@ -239,4 +239,18 @@ User=cassandra
 WantedBy=multi-user.target
 ```
 
-The above will restart Cassandra in one minute if it goes down. Since we are using OS log aggregation to AWS Cloudwatch every time Cassandra goes down or is restarted by systemd, we will get log messages that we can create alerts and trigger in CloudWatch to then run AWS Lambdas that work with the rest of the AWS ecosystem. 
+The above will tells systemd to restart Cassandra in one minute if it goes down. Since we are using OS log aggregation to AWS Cloudwatch every time Cassandra goes down or is restarted by systemd, we will get log messages that we can create alerts and trigger in CloudWatch to then run AWS Lambdas that work with the rest of the AWS ecosystem. Critical bugs in queries or UDF or UFA could cause Cassandra to go down. These could be hard to track down and sporadic. 
+
+### Using Packer to build our ec2 AMI
+
+To build the AWS AMI, we use `packer build` as follows.
+
+#### Building the AWS AMI
+```sh
+$ packer build packer-ec2.json
+```
+
+
+
+
+
