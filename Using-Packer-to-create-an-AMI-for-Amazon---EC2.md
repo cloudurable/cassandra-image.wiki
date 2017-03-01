@@ -192,6 +192,24 @@ WantedBy=multi-user.target
 
 Note in order to use `metricsd` and `systemd-cloud-watch` we have to set up the right [AWS IAM roles](http://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/auth-and-access-control-cw.html), and the associate that with our instances when we start them up. 
 
+The systemd-cloud-watch.conf is set up to use the AWS log group `cassandra` as follows:
+
+#### systemd-cloud-watch.conf
+```
+log_priority=7
+debug=true
+log_group="cassandra"
+batchSize=5
+
+```
+
+For this to work, we will have to create a log group.
+
+#### Creating a AWS CloudWatch log group
+```sh
+$ aws logs create-log-group  --log-group-name cassandra
+``` 
+
 ### Running Cassandra as a systemd service
 
 If Cassandra stops for whatever reason, we can attempt to restart it. The systemd unit file can ensure that our
