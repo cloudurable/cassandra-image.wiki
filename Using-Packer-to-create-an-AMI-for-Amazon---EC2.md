@@ -426,6 +426,50 @@ Notice that we use `systemctl status systemd-cloud-watch`, `systemctl status cas
 https://aws.amazon.com/blogs/apn/getting-started-with-ansible-and-dynamic-amazon-ec2-inventory-management/
 http://docs.ansible.com/ansible/intro_dynamic_inventory.html#example-aws-ec2-external-inventory-script
 
+### Debugging ssh problems
+
+#### Getting the IP
+```sh
+$ bin/get-IP-cassandra.sh 
+54.218.113.95
+```
+
+#### Can I log in with the pem file?
+```sh
+ssh -i ~/.ssh/cloudurable-us-west-2.pem  centos@54.218.113.95
+```
+
+If you can do this, then your security group is setup properly. 
+If you can't do this, make sure you VPC security group associated with the instance has port 22 open. 
+(Limit logging in to only your IP address.)
+
+#### Can I log in with the key we generated for ansible?
+```sh
+ssh -i ~/.ssh/test_rsa  ansible@54.218.113.95
+```
+
+If you can log in with the pem but not the rsa key we created for the test cluster, then you have an issue with a
+key mismatch (perhaps).
+
+#### Can I install the key and login using ssh-agent?
+```sh
+ssh-agent bash 
+ssh-add ~/.ssh/test_rsa
+ssh ansible@54.218.113.95
+```
+If you were able to log in with ssh, then you are ready to use ansible. 
+
+To test that you can connect via ansible add these entries to the `inventory.ini` file in the project root.
+
+#### Add this to inventory.ini
+```sh
+[aws-nodes]
+54.218.113.95 ansible_user=ansible
+```
+
+
+
+
 ### Conclusion
 TBD
 
