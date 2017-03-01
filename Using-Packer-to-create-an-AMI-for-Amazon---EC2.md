@@ -355,7 +355,61 @@ To run `bin/create-ec2-instance.sh`
 $ bin/create-ec2-instance.sh 
 ``` 
 
-#### Output 
+Let's show how to check to see if everything is up and running.
+#### Interactive session showing everything running
 ```sh
+$ pwd 
+~/github/cassandra-image
+$ bin/create-ec2-instance.sh 
+i-013daca3d11137a8c is being created
+i-013daca3d11137a8c was tagged waiting to login
+The authenticity of host '54.202.110.114 (54.202.110.114)' can't be established.
+ECDSA key fingerprint is SHA256:asdfasdfasdfasdfasdf.
+Are you sure you want to continue connecting (yes/no)? yes
+Warning: Permanently added '54.202.110.114' (ECDSA) to the list of known hosts.
+
+[centos@ip-172-31-5-57 ~]$ systemctl status cassandra 
+● cassandra.service - Cassandra Service
+   Loaded: loaded (/etc/systemd/system/cassandra.service; enabled; vendor preset: disabled)
+   Active: active (running) since Wed 2017-03-01 02:15:10 UTC; 14min ago
+  Process: 456 ExecStart=/opt/cassandra/bin/cassandra -p /opt/cassandra/PID (code=exited, status=0/SUCCESS)
+ Main PID: 5240 (java)
+   CGroup: /system.slice/cassandra.service
+           └─5240 java -Xloggc:/opt/cassandra/bin/../logs/gc.log -ea -XX:+UseThreadPriorities -XX:ThreadPriorityPolicy=42 -XX:+HeapDumpOnOutOfMemoryError -Xss256k -XX:StringTableSize=1000003 -XX:+AlwaysPreTouch -XX:-UseBiasedLocking -XX:+U...
+
+Mar 01 02:14:13 ip-172-31-22-103.us-west-2.compute.internal systemd[1]: Starting Cassandra Service...
+Mar 01 02:15:10 ip-172-31-5-57 systemd[1]: Started Cassandra Service.
+
+[centos@ip-172-31-5-57 ~]$ systemctl status metricds
+Unit metricds.service could not be found.
+[centos@ip-172-31-5-57 ~]$ systemctl status metricsd
+● metricsd.service - MetricsD OS Metrics
+   Loaded: loaded (/etc/systemd/system/metricsd.service; enabled; vendor preset: disabled)
+   Active: active (running) since Wed 2017-03-01 02:15:10 UTC; 14min ago
+ Main PID: 5243 (metricsd)
+   CGroup: /system.slice/metricsd.service
+           └─5243 /opt/cloudurable/bin/metricsd
+
+Mar 01 02:25:15 ip-172-31-5-57 metricsd[5243]: INFO     : [worker] - 2017/03/01 02:25:15 config.go:30: Loading config /etc/metricsd.conf
+Mar 01 02:25:15 ip-172-31-5-57 metricsd[5243]: INFO     : [worker] - 2017/03/01 02:25:15 config.go:46: Loading log...
+
+
+[centos@ip-172-31-5-57 ~]$ systemctl status systemd-cloud-watch
+● systemd-cloud-watch.service - SystemD Cloud Watch Sends Journald logs to CloudWatch
+   Loaded: loaded (/etc/systemd/system/systemd-cloud-watch.service; enabled; vendor preset: disabled)
+   Active: active (running) since Wed 2017-03-01 02:15:10 UTC; 15min ago
+ Main PID: 5241 (systemd-cloud-w)
+   CGroup: /system.slice/systemd-cloud-watch.service
+           └─5241 /opt/cloudurable/bin/systemd-cloud-watch /etc/systemd-cloud-watch.conf
+
+Mar 01 02:30:44 ip-172-31-5-57 systemd-cloud-watch[5241]: main INFO: 2017/03/01 02:30:44 workers.go:138: Read record &{i-013daca3d11137a8c 1488335194775 5241 0 0 systemd-cloud-w /opt/cloudurable/bin/systemd-cloud-watch /opt/cloudurable/bin...
+...
+Mar 01 02:30:44 ip-172-31-5-57 systemd-cloud-watch[5241]: main INFO: 2017/03/01 02:30:44 workers.go:138: Read record &{i-013daca3d11137a8c 1488335194776 5241 0 0 systemd-cloud-w /opt/cloudurable/bin/systemd-cloud-watch /opt...7f10a2c35de4098 
+Mar 01 02:30:44 ip-172-31-5-57 systemd-cloud-watch[5241]: repeater INFO: 2017/03/01 02:30:44 cloudwatch_journal_repeater.go:209: SENT SUCCESSFULLY
+Mar 01 02:30:44 ip-172-31-5-57 systemd-cloud-watch[5241]: repeater INFO: 2017/03/01 02:30:44 cloudwatch_journal_repeater.go:209: SENT SUCCESSFULLY
+Mar 01 02:30:45 ip-172-31-5-57 systemd-cloud-watch[5241]: repeater INFO: 2017/03/01 02:30:45 cloudwatch_journal_repeater.go:209: SENT SUCCESSFULLY
 
 ```
+
+Notice that we use `systemctl status systemd-cloud-watch`, `systemctl status cassandra`, and `systemctl status metricsd` to ensure it is all working. 
+
