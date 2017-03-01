@@ -340,4 +340,16 @@ aws ec2 describe-instances --filters  "Name=tag:Name,Values=${EC2_INSTANCE_NAME}
 
 ```
  
+### Running bin/create-ec2-instance.sh 
 
+To run `bin/create-ec2-instance.sh`
+
+#### Running bin/create-ec2-instance.sh 
+```sh
+$ bin/create-ec2-instance.sh 
+``` 
+
+#### Output 
+```sh
+
+```
