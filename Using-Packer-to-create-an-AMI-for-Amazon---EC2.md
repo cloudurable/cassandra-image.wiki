@@ -1,7 +1,10 @@
+The [cassandra-image](https://github.com/cloudurable/cassandra-image) project has been using Vagrant and Ansible to setup a Cassandra Cluster for local testing.
+
+[Packer](https://www.packer.io/) is used to creating machine and container images for multiple platforms from a single source configuration. We use Packer to create AWS EC2 AMIs (images) and docker images. Packer like Vagrant is from [HashiCorp](https://www.hashicorp.com/). [Packer can use Ansible playbooks](https://www.packer.io/docs/provisioners/ansible-local.html). 
 
 
 #### packer-ec2.json
-```
+```javascript
 {
   "variables": {
     "aws_access_key": "",
@@ -9,7 +12,7 @@
     "aws_region": "us-west-2",
     "aws_ami_image": "ami-d2c924b2",
     "aws_instance_type": "m4.large",
-    "image_version" : "0.2.1"
+    "image_version" : "0.2.2"
   },
   "builders": [
     {
@@ -46,11 +49,21 @@
       "scripts": [
         "scripts/000-ec2-provision.sh"
       ]
+    },
+    {
+      "type": "ansible-local",
+      "playbook_file": "playbooks/ssh-addkey.yml"
     }
   ]
 }
-
 ```
+
+Notice that we are using a [packer `amazon-ebs` builder](https://www.packer.io/docs/builders/amazon-ebs.html) to build an AMI image based on our local dev boxes EC2 setup. 
+
+Also notice that we use a series of Packer provisioners. The [packer `file` provisioner](https://www.packer.io/docs/provisioners/file.html) can copy files or directories to a machine image. 
+The [packer `shell` provisioner](https://www.packer.io/docs/provisioners/shell.html) can run shell scripts. Lastly the [packer `ansible-local` provisioner](https://www.packer.io/docs/provisioners/ansible-local.html) can run ansible playbooks. 
+
+Before we started using ansible to do provisioning, we started using bash scripts that get reused for packer/docker, packer/aws and vagrant/virtual-box. The script `000-ec2-provision.sh` calls these provisioning scripts which were covered at varying degrees of coverage by the first three articles in this series. 
 
 #### scripts/000-ec2-provision.sh
 ```
@@ -86,3 +99,4 @@ sudo chown -R cassandra /etc/cassandra/
 
 
 ```
+
