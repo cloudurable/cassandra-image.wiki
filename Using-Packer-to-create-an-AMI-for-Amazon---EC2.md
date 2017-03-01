@@ -422,7 +422,7 @@ Mar 01 02:30:45 ip-172-31-5-57 systemd-cloud-watch[5241]: repeater INFO: 2017/03
 
 Notice that we use `systemctl status systemd-cloud-watch`, `systemctl status cassandra`, and `systemctl status metricsd` to ensure it is all working. 
 
-### Debugging ssh problems
+### Debugging possible ssh problems before we get started with ansible
 
 Before you go about using ansible with AWS/EC2 to manage your Cassandra clusters, you have to make sure that you can in fact connect with ssh. 
 
@@ -502,8 +502,22 @@ $ ansible aws-nodes -m ping
 ```
 
 ### Dynamic inventory
-https://aws.amazon.com/blogs/apn/getting-started-with-ansible-and-dynamic-amazon-ec2-inventory-management/
-http://docs.ansible.com/ansible/intro_dynamic_inventory.html#example-aws-ec2-external-inventory-script
+
+When using Amazon Web Services EC2, you could be managing several groups of servers. EC2 allows you to use placement groups, autoscale groups, security groups, and tags to organize and manage your instances. AWS EC2 is rich with meta-data about the instances.
+ If you are running Dev, QA, production or even green/blue deploys with CI and CD, you will be running many hosts over time. Hosts can come and go in EC2.  Because of the ephemeral nature of hosts, ansbile allows you to use external scripts to manage ansible inventory lists. There is such an [ansible inventory script for AWS EC2](http://docs.ansible.com/ansible/intro_dynamic_inventory.html#example-aws-ec2-external-inventory-script). 
+
+You can set up AWS via your `~/.aws/config` and `~/.aws/credentials` files, and if you installed the aws command line, then you likely have this setup or the requisite environment variables. 
+
+To use Ansible’s -i command line option and specify the path to the script.
+
+Before we do that, we need to download the [ec2 ansible inventory script](https://aws.amazon.com/blogs/apn/getting-started-with-ansible-and-dynamic-amazon-ec2-inventory-management/) and mark it executable.
+
+#### Download the ansible ec2 inventory script, make it executable
+```
+    wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/ec2.py -O ansible-ec2/ec2.py
+    chmod +x ansible-ec2/ec2.py
+    wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/ec2.ini -O ansible-ec2/ec2.ini
+```
 
 ### Using a dynamic inventory
 
@@ -541,6 +555,9 @@ TBD
 
 ## Resources
 
+
+* [Amazon Blog: Getting Started with Ansible and Dynamic Amazon EC2 Inventory Management](https://aws.amazon.com/blogs/apn/getting-started-with-ansible-and-dynamic-amazon-ec2-inventory-management/)
+* [Ansible Docs: AWS EC2 External Inventory Script](http://docs.ansible.com/ansible/intro_dynamic_inventory.html#example-aws-ec2-external-inventory-script)
 * [Cool lists of things you can do with Cassandra and Ansible](http://www.slideshare.net/DataStax/cassandra-backups-and-restorations-using-ansible-joshua-wickman-knewton-c-summit-2016)
 * [Learning Ansible with Vagrant Training Video](https://sysadmincasts.com/episodes/45-learning-ansible-with-vagrant-part-2-4)
 * [Source code for this article](https://github.com/cloudurable/cassandra-image)
