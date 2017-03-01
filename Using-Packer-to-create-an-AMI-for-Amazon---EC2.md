@@ -258,8 +258,17 @@ $ packer build packer-ec2.json
 
 After the packer build completes, it will print out the name of the AMI image it created (`ami-6db33abc`).
 
-### Automating EC2 image creation
-Starting up the an EC2 instance with the right, AMI id, IAM instance role, into the right subnet, using the right security groups, with the right key name can be tedious. Instead of using the AWS console, we use the aws command line. We create four scripts to automate creating and connecting to EC2 instances: 
+### AWS CLI
+The [AWS Command Line Interface](http://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html) is the Swiss army knife of utilities to manage your AWS services. 
+
+> "With just one tool to download and configure, you can control multiple AWS services from the command line and automate them through scripts." 
+> AWS CLI Docs 
+
+It slices and dices from VPCs to running CloudFormations to backing up Cassandra snapshot files to S3. If you are working with AWS, you need the AWS CLI. 
+
+
+### Automating EC2 image creation with AWS CLI
+Starting up the an EC2 instance with the right, AMI id, IAM instance role, into the right subnet, using the right security groups, with the right key name can be tedious. Instead of using the AWS console, we use the `aws` command line. We create four scripts to automate creating and connecting to EC2 instances: 
 
 * ***bin/ec2-env.sh*** - setups common AWS references to subnets, security groups, key pairs
 * ***bin/create-ec2-instance.sh*** - uses [aws command line](http://docs.aws.amazon.com/cli/latest/userguide/installing.html) to create an ec2 instance 
