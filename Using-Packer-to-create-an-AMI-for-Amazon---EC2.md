@@ -422,17 +422,21 @@ Mar 01 02:30:45 ip-172-31-5-57 systemd-cloud-watch[5241]: repeater INFO: 2017/03
 
 Notice that we use `systemctl status systemd-cloud-watch`, `systemctl status cassandra`, and `systemctl status metricsd` to ensure it is all working. 
 
-### Dynamic inventory
-https://aws.amazon.com/blogs/apn/getting-started-with-ansible-and-dynamic-amazon-ec2-inventory-management/
-http://docs.ansible.com/ansible/intro_dynamic_inventory.html#example-aws-ec2-external-inventory-script
-
 ### Debugging ssh problems
+
+Before you go about using ansible with AWS/EC2 to manage your Cassandra clusters, you have to make sure that you can in fact connect with ssh. 
+
+The first step in our journey is to get the IP of the EC2 instance that you just launched. 
 
 #### Getting the IP
 ```sh
 $ bin/get-IP-cassandra.sh 
 54.218.113.95
 ```
+
+Now we can log in with the `pem` file associated with our AWS key-pair that we used to launch our Cassandra EC2 instance. 
+
+Let's see if that works.
 
 #### Can I log in with the pem file?
 ```sh
@@ -441,45 +445,94 @@ ssh -i ~/.ssh/cloudurable-us-west-2.pem  centos@54.218.113.95
 
 If you can do this, then your security group is setup properly. 
 If you can't do this, make sure you VPC security group associated with the instance has port 22 open. 
-(Limit logging in to only your IP address.)
+(Limit logging into instances via SSH port 22 to only your IP address.)
+
+In addition to the `pem` file that AWS creates, we have our private rsa key for the test cluster. 
+
+Let's see if we can log in with that.
 
 #### Can I log in with the key we generated for ansible?
 ```sh
 ssh -i ~/.ssh/test_rsa  ansible@54.218.113.95
 ```
 
-If you can log in with the pem but not the rsa key we created for the test cluster, then you have an issue with a
-key mismatch (perhaps).
+If you can log in with the `pem` but not the rsa key we created for the test cluster, then you have an issue with a key mismatch (perhaps). You could try to regenerate the keys with `bin/setupkeys-cassandra-security.sh` then either copy them with `scp` copy or upload them with the [ansible file/copy module or file/synchronize module](http://docs.ansible.com/ansible/list_of_files_modules.html). 
+
+Passing the key on each ansible command is tiresome, let's use the `ssh-agent` (discussed in the last article), to 
+add (`ssh-add`) our cluster key identity (`~/.ssh/test_rsa`) to all ssh commands. 
 
 #### Can I install the key and login using ssh-agent?
 ```sh
-ssh-agent bash 
-ssh-add ~/.ssh/test_rsa
-ssh ansible@54.218.113.95
+$ ssh-agent bash 
+$ ssh-add ~/.ssh/test_rsa
+$ ssh ansible@54.218.113.95
 ```
 If you were able to log in with ssh, then you are ready to use ansible. 
-
 To test that you can connect via ansible add these entries to the `inventory.ini` file in the project root.
 
-#### Add this to inventory.ini
+### Setting up Ansible using the inventory.ini
+
+We assume you have set up the cluster key as follow:
+
+#### Setup cluster key for ansible
+```
+$ ssh-agent bash 
+$ ssh-add ~/.ssh/test_rsa
+```
+
+#### Add this to inventory.ini for ansible
 ```sh
 [aws-nodes]
 54.218.113.95 ansible_user=ansible
 ```
 
-The above tells ansible that this server 54.218.113.95 exists, and it is in the group `aws-nodes`.
 
-Once that is setup, we can run the ping module as follows:
+The above tells ansible that this server 54.218.113.95 exists, and it is in the group `aws-nodes`.
+(Remember we looked up the IP of the Cassandra EC2 instance using `bin/get-IP-cassandra.sh`).
+
+Once that is setup, we can run the ansible ping module against our Cassandra EC2 instance as follows:
 
 #### Run ansible ping modules against aws-nodes
 ```sh
-ansible aws-nodes -m ping
+$ ansible aws-nodes -m ping
 54.218.113.95 | SUCCESS => {
     "changed": false, 
     "ping": "pong"
 }
-
 ```
+
+### Dynamic inventory
+https://aws.amazon.com/blogs/apn/getting-started-with-ansible-and-dynamic-amazon-ec2-inventory-management/
+http://docs.ansible.com/ansible/intro_dynamic_inventory.html#example-aws-ec2-external-inventory-script
+
+### Using a dynamic inventory
+
+#### Add centos pem file (key pair)
+```
+$ ssh-add ~/.ssh/cloudurable-us-west-2.pem
+```
+
+#### Pass dynamic list to ansible use user centos
+```sh
+$ ansible -i ansible-ec2/ec2.py  key_cloudurable_us_west_2  -u centos  -m ping
+54.218.113.95 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+```
+
+
+#### Pass dynamic list to ansible use user ansible
+```sh
+$ ansible -i ansible-ec2/ec2.py  key_cloudurable_us_west_2  -u ansible  -m ping
+54.218.113.95 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+```
+
+If you manage different machines, Ubuntu, CoreOS, CentOS, RedHat, Debian, AmazonLinux, they will have different
+users to log in with. It is a good idea to create a common user like `ansible` to run `ansible` commands. 
 
 
 
