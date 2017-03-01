@@ -467,6 +467,19 @@ To test that you can connect via ansible add these entries to the `inventory.ini
 54.218.113.95 ansible_user=ansible
 ```
 
+The above tells ansible that this server 54.218.113.95 exists, and it is in the group `aws-nodes`.
+
+Once that is setup, we can run the ping module as follows:
+
+#### Run ansible ping modules against aws-nodes
+```sh
+ansible aws-nodes -m ping
+54.218.113.95 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+
+```
 
 
 
