@@ -598,6 +598,12 @@ $ ansible -i ansible-ec2/ec2.py  us-west-2  -u ansible  -m ping
 
 http://nerderati.com/2011/03/17/simplify-your-life-with-an-ssh-config-file/
 
+https://www.cyberciti.biz/faq/create-ssh-config-file-on-linux-unix/
+
+https://www.digitalocean.com/community/tutorials/how-to-configure-custom-connection-options-for-your-ssh-client
+
+https://linux.die.net/man/5/ssh_config
+
 #### Get the DNS name
 ```
 #!/bin/bash
