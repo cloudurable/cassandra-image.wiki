@@ -1,6 +1,12 @@
-The [cassandra-image](https://github.com/cloudurable/cassandra-image) project has been using Vagrant and Ansible to setup a Cassandra Cluster for local testing.
+The [cassandra-image](https://github.com/cloudurable/cassandra-image) project has been using Vagrant and Ansible to setup a Cassandra Cluster for local testing. Now we are going to use with Packer and EC2.
 
-### Packer
+### Retrospective
+
+The first article in this series was about setting up a Cassandra [cluster with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (also appeared on DZone with some additional content [DZone Setting up a Cassandra Cluster with Vagrant](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-vagrant). The second article in this series was about [setting up SSL for a Cassandra cluster using Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (which also appeared with more content as [DZone Setting up a Cassandra Cluster with SSL](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-ssl)). The third article in this series was about setting up and using Ansible (building on the first two articles). This article (the 4th) will cover applying the tools and techniques from the first two article to build an image (EC2 AMI to be specific) that we can deploy to AWS/EC2. To do this we will use Packer, Ansible, and the Aws Command Line tools.
+
+You don't actually need those articles to follow along, but they might provide a lot of context. You can find the source for the first and second article at our [Cloudurable Cassandra Image for Packer, EC2, Docker, AWS and Vagrant](https://github.com/cloudurable/cassandra-image). In later articles, we will setup a working cluster in AWS using VPCs, Subnets, Availability Zones and Placement groups. 
+
+### Packer EC2 support
 
 [Packer](https://www.packer.io/) is used to creating machine and container images for multiple platforms from a single source configuration. We use Packer to create AWS EC2 AMIs (images) and docker images. Packer like Vagrant is from [HashiCorp](https://www.hashicorp.com/). [Packer can use Ansible playbooks](https://www.packer.io/docs/provisioners/ansible-local.html). 
 
