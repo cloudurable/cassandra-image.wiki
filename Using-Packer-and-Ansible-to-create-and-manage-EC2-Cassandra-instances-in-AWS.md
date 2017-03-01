@@ -1,4 +1,4 @@
-The [cassandra-image](https://github.com/cloudurable/cassandra-image) project has been using Vagrant and Ansible to setup a Cassandra Cluster for local testing. Now we are going to use with Packer and EC2. We will install systemd deamons to send OS logs and metrics to AWS CloudWatch.
+The [cassandra-image](https://github.com/cloudurable/cassandra-image) project has been using Vagrant and Ansible to setup a Cassandra Cluster for local testing. Now we are going to use with Packer and EC2. We will install systemd deamons to send OS logs and metrics to ***AWS CloudWatch***.
 
 ### Retrospective
 
