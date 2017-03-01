@@ -592,6 +592,60 @@ $ ansible -i ansible-ec2/ec2.py  us-west-2  -u ansible  -m ping
 }
 ```
 
+### Install ansible ec2 inventory script as part of ansible
+
+### Specifying default user via ~/.ssh/config
+
+http://nerderati.com/2011/03/17/simplify-your-life-with-an-ssh-config-file/
+
+#### Get the DNS name
+```
+#!/bin/bash
+set -e
+
+source bin/ec2-env.sh
+
+aws ec2 describe-instances --filters  "Name=tag:Name,Values=${EC2_INSTANCE_NAME}" \
+| jq --raw-output .Reservations[].Instances[].PublicDnsName
+
+
+```
+
+#### ~/.ssh/config
+```
+Host *.us-west-2.compute.amazonaws.com
+  ForwardAgent yes
+  IdentityFile ~/.ssh/test_rsa
+  User ansible
+
+Host 54.218.113.95
+  ForwardAgent yes
+  IdentityFile ~/.ssh/test_rsa
+  User ansible
+
+Host node0
+  Hostname 54.218.113.95
+  ForwardAgent yes
+  IdentityFile ~/.ssh/test_rsa
+  User ansible
+
+```
+
+#### Ansible no need to pass the user
+```
+ssh ansible -i ansible-ec2/ec2.py tag_Name_cassandra_node  -m ping
+```
+
+#### ssh node0
+```
+$ ssh node0
+```
+
+#### ssh into box using public address 
+```
+$ ssh ec2-54-218-113-95.us-west-2.compute.amazonaws.com
+```
+
 ### Conclusion
 TBD
 
