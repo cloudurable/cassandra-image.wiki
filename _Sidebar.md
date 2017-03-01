@@ -1,5 +1,5 @@
 ## About us
-[Cloudurable&trade; streamline DevOps for Cassandra running on AWS](http://cloudurable.com/) provides AMIs, CloudWatch Monitoring, CloudFormation templates and monitoring tools
+[Cloudurable&trade;: streamline DevOps for Cassandra running on AWS](http://cloudurable.com/) provides AMIs, CloudWatch Monitoring, CloudFormation templates and monitoring tools
 to support [Cassandra in production running in EC2](http://cloudurable.com/services/index.html).
 We also teach advanced [Cassandra courses which teaches how one could develop, support and deploy Cassandra to production in AWS EC2 for Developers and DevOps](http://cloudurable.com/services/index.html).
 
