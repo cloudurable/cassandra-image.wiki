@@ -1,12 +1,12 @@
-[Ansible](https://www.ansible.com/) is an essential ***DevOps*** tool for managing backups and rolling upgrades Cassandra in AWS/EC2. A nice aspect of Ansible is that it uses ssh so you do not have to install an agent to use Ansible. 
+[Ansible](https://www.ansible.com/) is an essential ***DevOps*** tool for managing backups and rolling upgrades Cassandra in AWS/EC2. An excellent aspect of Ansible is that it uses ssh, so you do not have to install an agent to use Ansible. 
 
-The first article in this series was about setting up a Cassandra [cluster with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (also appeared on DZone with some additional content [DZone Setting up a Cassandra Cluster with Vagrant](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-vagrant). The second article in this series was about [setting up SSL for a Cassandra cluster using Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (which also appeared with more content as [DZone Setting up a Cassandra Cluster with SSL](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-ssl)). You don't actually need those articles to follow along, but they might provide a lot of context. You can find the source for the first and second article at our [Cloudurable Cassandra Image for Docker, AWS and Vagrant](https://github.com/cloudurable/cassandra-image). In later articles, we will use Ansible to create more complex playbooks like doing a rolling Cassandra upgrade. 
+The first article in this series was about setting up a Cassandra [cluster with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (also appeared on DZone with some additional content [DZone Setting up a Cassandra Cluster with Vagrant](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-vagrant). The second article in this series was about [setting up SSL for a Cassandra cluster using Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (which also appeared with more content as [DZone Setting up a Cassandra Cluster with SSL](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-ssl)). You don't need those articles to follow along, but they might provide a lot of contexts. You can find the source for the first and second article at our [Cloudurable Cassandra Image for Docker, AWS, and Vagrant](https://github.com/cloudurable/cassandra-image). In later articles, we will use Ansible to create more complicated playbooks like doing a rolling Cassandra upgrade. 
 
-We continue to evolve the [cassandra-image github project](https://github.com/cloudurable/cassandra-image). In an effort for the code to match the listings in the article, we created a new branch where the code was when this article was written (more or less): [Article 3 Ansible Cassandra Vagrant](https://github.com/cloudurable/cassandra-image/tree/article_3_ansible_cassandra_vagrant).
+We continue to evolve the [cassandra-image GitHub project](https://github.com/cloudurable/cassandra-image). In an effort for the code to match the listings in the article, we created a new branch where the code was when this article was written (more or less): [Article 3 Ansible Cassandra Vagrant](https://github.com/cloudurable/cassandra-image/tree/article_3_ansible_cassandra_vagrant).
 
-## Create key for test cluster
+## Create key for test cluster to do DevOps tasks with Ansible
 
-In order to use Ansible, we will need to setup ssh keys as Ansible uses ssh instead of running an agent on each server like Chef and Puppet. 
+To use Ansible for DevOps, we will need to setup ssh keys as Ansible uses ssh instead of running an agent on each server like Chef and Puppet. 
 
 
 The tool ***ssh-keygen*** manages authentication keys for ***ssh***(secure shell).  The utility ***ssh-keygen*** generates RSA or DSA keys for SSH (secure shell) protocol version 1 and 2.  You can specify the key type with the -t option. 
@@ -34,7 +34,7 @@ ssh-keygen -t rsa -C "your_email@example.com" -N "" -C "setup for cloud" \
  -f "$PWD/resources/server/certs/${CLUSTER_NAME}_rsa"
 ```
 
-Then we restrict the access to the file of the key otherwise ansible, ssh and scp (secure copy) will not let us use it. 
+Then we restrict the access to the file of the key otherwise, ansible, ssh and scp (secure copy) will not let us use it. 
 
 #### Change the access of the key
 ```
@@ -42,7 +42,7 @@ Then we restrict the access to the file of the key otherwise ansible, ssh and sc
 chmod 400 "$PWD/resources/server/certs/"*
 
 ```
-The above `chmod 400` changes the cert files so only the owner can read the file. This makes sense. The certification file should be private to the user. 
+The above `chmod 400` changes the cert files so only the owner can read the file. This file chage mod makes sense. The certification file should be private to the user. 
 
 #### Copy keys to area where it will be copied by provisioning
 ```
@@ -52,13 +52,13 @@ cp "$PWD/resources/server/certs/"* ~/.ssh
 The above just puts the files where our provisioners (Packer and Vagrant) can pick them up and deploy them with the image. 
 
 Locally we are using Vagrant to launch a cluster to do some tests on our laptop. 
-We also use Packer and *aws* command line tools to create EC2 AMIs (and Docker images), but that is not covered in this article. 
+We also use Packer and *aws* command line tools to create EC2 AMIs (and Docker images), but we don't cover aws in this article. 
 
-## Create a bastion server
+## Create a bastion server to do ansible DevOps
 
-Eventually, we would like to use a ***bastion server*** that is a ***public subnet*** to send commands to our Cassandra nodes that are in a ***private subnet*** in EC2. For local testing we setup a bastion server, which is really well explained in this [guide to Vagrant and Ansible](https://sysadmincasts.com/episodes/45-learning-ansible-with-vagrant-part-2-4). 
+Eventually, we would like to use a ***bastion server*** that is a ***public subnet*** to send commands to our Cassandra nodes that are in a ***private subnet*** in EC2. For local testing we set up a bastion server, which is well explained in this [guide to Vagrant and Ansible](https://sysadmincasts.com/episodes/45-learning-ansible-with-vagrant-part-2-4). 
 
-We used [Learning Ansible with Vagrant (Part 2/4)](Learning Ansible with Vagrant (Part 2/4)) as a guide for some of the set up performed in this article. It is a good source of Ansible and Vagrant knowledge for DevOps. Their ***mgmt*** node corresponds to what we call a ***bastion*** server.  Notable difference is we are using CentOS 7 not Ubuntu, and we made some slight syntax updates to some of the Ansible commands that we are using (we use a later version of Ansible).
+We used [Learning Ansible with Vagrant (Part 2/4)](Learning Ansible with Vagrant (Part 2/4)) as a guide for some of the setup performed in this article. It is a reliable source of Ansible and Vagrant knowledge for DevOps. Their ***mgmt*** node corresponds to what we call a ***bastion*** server.  A notable difference is we are using CentOS 7 not Ubuntu, and we made some slight syntax updates to some of the Ansible commands that we are using (we use a later version of Ansible).
 
 We added a ***bastion server*** to our Vagrant config as follows:
 
@@ -108,11 +108,11 @@ The bastion server which could be on a public subnet in AWS in a VPC uses the `s
 ssh-keyscan node0 node1 node2  >> /home/vagrant/.ssh/known_hosts
 ```
 
-This is to get around the problem of needing to verify nodes, and getting this: `The authenticity of host ... can't be established. ... Are you sure you want to continue connecting (yes/no)? no` when we are trying to run ansible command line tools.
+This utility is to get around the problem of needing to verify nodes, and getting this error message: `The authenticity of host ... can't be established. ... Are you sure you want to continue connecting (yes/no)? no` when we are trying to run ansible command line tools.
 
 
 ## Modify the Vagrant provision script 
-Since we are using provision files to create different types of images (Docker, EC2 AMI, Vagrant/VirtualBox), then we use a provision script specific to ***vagrant***.
+Since we are using provision files to create different types of images (Docker, EC2 AMI, Vagrant/VirtualBox), then we use a provisioning script specific to ***vagrant***.
 
 In this vagrant provision script, we call another provision script to setup a hosts file.
 
@@ -172,9 +172,9 @@ This reminds me, we did not talk about the inventory.ini file.
 
 ### Ansible config on bastion
 
-Ansible has a `ansible.cfg` file, and an `inventory.ini` file. When you run `ansible`, it checks for `ansible.cfg` in the current working directory, then your home directory, and then for a  master config file (`/etc/ansible`). We created a `inventory.ini` file which lives under `~\github\cassandra-image\resources\home`, which gets mapped to `\vagrant\resources\home` on the virtual machines (node0, bastion, node1, and node2). A provision script moves the `inventory.ini` file to its proper location (`sudo cp /vagrant/resources/home/inventory.ini /etc/ansible/hosts`). 
+Ansible has a `ansible.cfg` file, and an `inventory.ini` file. When you run `ansible`, it checks for `ansible.cfg` in the current working directory, then your home directory, and then for a  master config file (`/etc/ansible`). We created an `inventory.ini` file which lives under `~\github\cassandra-image\resources\home`, which gets mapped to `\vagrant\resources\home` on the virtual machines (node0, bastion, node1, and node2). A provision script moves the `inventory.ini` file to its proper location (`sudo cp /vagrant/resources/home/inventory.ini /etc/ansible/hosts`). 
 
-The `inventory.ini` contains servers that you want to manage with Ansible. A couple things are going on here, we have a `bastion` group, this is for our `bastion` server, next we have the `nodes` group, and it is made up of node0, node1, and node2. 
+The `inventory.ini` contains servers that you want to manage with Ansible. A couple of things are going on here, we have a `bastion` group, this is for our `bastion` server, next we have the `nodes` group, and it is made up of node0, node1, and node2. 
 
 Let's see what the inventory.ini file actually looks like.
 
@@ -195,7 +195,7 @@ Once we provision our cluster, we can log into bastion and start executing ansib
 ### Installing cert key for test cluster on all nodes using an ansible playbook
 
 
-In order to make this happen, we had to tell the other servers about our certification keys. We did this with an ansible playbook as follows:
+To make this happen, we had to tell the other servers about our certification keys. We did this with an ansible playbook as follows:
 
 #### Ansible playbook getting invoked from Vagrant.
 ```
@@ -294,7 +294,7 @@ So we don't have to keep logging in, and passing our cert key, let's start up an
 `ssh-add ~/.ssh/test_rsa` to the agent. 
 
 
-The `ssh-agent` is a utility to hold private keys used for public key authentication (RSA, DSA, ECDSA, Ed25519) so you don't have to keep passing the keys around.	The `ssh-agent` is usually started in the beginning of a login session. Other programs (scp, ssh, ansible) are started as clients to the ssh-agent utility.
+The `ssh-agent` is a utility to hold private keys used for public key authentication (RSA, DSA, ECDSA, Ed25519) so you don't have to keep passing the keys around.    The `ssh-agent` is usually started in the beginning of a login session. Other programs (scp, ssh, ansible) are started as clients to the ssh-agent utility.
 
 First setup ssh-agent and add keys to it.
 
@@ -349,7 +349,7 @@ node1 | SUCCESS => {
 
 ```
 
-Looks like bastion is able to run ansible against all of the servers. 
+Looks like bastion can run ansible against all of the servers. 
 
 
 ## Setting up my MacOSX to run Ansible against instances
@@ -395,7 +395,7 @@ $ ssh-agent bash
 $ ssh-add ~/.ssh/test_rsa
 ```
 
-Notice that the `ansible.cfg` and `inventory.ini` files are a bit different than on our bastion server, because we have to add the user name. 
+Notice that the `ansible.cfg` and `inventory.ini` files are a bit different than on our bastion server because we have to add the user name. 
 
 #### Notice the ansible.cfg file and inventory.ini file in the project dir
 
@@ -470,20 +470,20 @@ Let's use ansible to run `describecluster` against all of the nodes.
 ansible nodes -a "/opt/cassandra/bin/nodetool describecluster"
 ```
 
-This allows us to quickly check the status of every node. 
+This command allows us to check the status of every node quickly. 
 
-Let's say that we wanted to update a schema or do a rolling restart of our Cassandra nodes, which could be a very common task. Perhaps before the update, we want to decommission the node and back things up. To do this we could create an Ansible playbook. 
+Let's say that we wanted to update a schema or do a rolling restart of our Cassandra nodes, which could be a very common task. Perhaps before the update, we want to decommission the node and back things up. To do this sort of automation, we could create an Ansible playbook. 
 
 
-[Ansible Playbooks](http://docs.ansible.com/ansible/playbooks_intro.html) are more powerful than executing ad hoc task execution, and are particularly powerful for managing a cluster of Cassandra servers.
+[Ansible Playbooks](http://docs.ansible.com/ansible/playbooks_intro.html) are more powerful than executing ad-hoc task execution and is especially powerful for managing a cluster of Cassandra servers.
 
 Playbooks allow for configuration management and multi-machine deployment to manage complex tasks like a rolling upgrade or schema updates or perhaps a weekly backup. 
 
-Playbooks are declarative configurations. Ansible Playbooks also orchestrate steps into a simpler task. This automation gets rid of a lot of manual ordered process, and allows for an immutable infrastructure. 
+Playbooks are declarative configurations. Ansible Playbooks also orchestrate steps into a simpler task. This automation gets rid of a lot of manually ordered process and allows for an immutable infrastructure. 
 
 ### Our describe-cluster playbook
 
-Creating a complex playbook is beyond the scope of this article. But let's create a simple playbook and execute it. This playbook will run the `nodetool describecluster` on each node.
+Creating a complicated playbook is beyond the scope of this article. But let's create a simple playbook and execute it. This playbook will run the `nodetool describecluster` on each node.
 
 #### playbooks/descibe-cluster.yml
 ```
@@ -499,7 +499,7 @@ Creating a complex playbook is beyond the scope of this article. But let's creat
 
 ```
 
-To run this we use ansible-playbook as follow.
+To run this, we use ansible-playbook as follow.
 
 #### Running describe-cluster playbook
 ```
@@ -609,8 +609,8 @@ end
 ```
 
 ### Conclusion 
-We created an ssh key and then setup our instances with this key so we could use `ssh`, `scp`, and `ansible`.
-We setup a bastion server with Vagrant. We used `ansible` playbook (`ssh-addkey.yml`) from Vagrant to install our `test` cluster key on each server. We ran `ansible ping` against a single server. We ran `ansible ping` against many servers (`nodes`). We setup our local dev machine with `ansible.cfg` and `inventory.ini` so we could use `ansible` commands direct to `node0` and `nodes`. We ran `nodetool describecluster` against all of the nodes from our dev machine. Lastly we created a very simple playbook that can run `nodetool describecluster`. Ansible is a very powerful tool that can help you manage a cluster of Cassandra instances. In later articles, we will use Ansible to create more complex playbooks like backing up Cassandra nodes to S3.
+We created an ssh key and then set up our instances with this key so we could use `ssh`, `scp`, and `ansible`.
+We set up a bastion server with Vagrant. We used `ansible` playbook (`ssh-addkey.yml`) from Vagrant to install our `test` cluster key on each server. We ran `ansible ping` against a single server. We ran `ansible ping` against many servers (`nodes`). We set up our local dev machine with `ansible.cfg` and `inventory.ini` so we could use `ansible` commands direct to `node0` and `nodes`. We ran `nodetool describecluster` against all of the nodes from our dev machine. Lastly, we created a very simple playbook that can run `nodetool describecluster`. Ansible is a very powerful tool that can help you manage a cluster of Cassandra instances. In later articles, we will use Ansible to create more complex playbooks like backing up Cassandra nodes to S3.
 
 
 
@@ -622,5 +622,5 @@ We setup a bastion server with Vagrant. We used `ansible` playbook (`ssh-addkey.
 * The first article in this series was about setting up a Cassandra [cluster with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) 
 * First article on DZone with some additional content [DZone DevOps Setting up a Cassandra Cluster with Vagrant](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-vagrant)
 * The second article in this series: [setting up SSL for a Cassandra cluster using Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) 
-* Second article on DZone with additinonal content: [DZone DevOps Setting up a Cassandra Cluster with SSL](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-ssl)
+* Second article on DZone with additional content: [DZone DevOps Setting up a Cassandra Cluster with SSL](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-ssl)
 * [Cloudurable Cassandra Image for Docker, AWS and Vagrant](https://github.com/cloudurable/cassandra-image)
