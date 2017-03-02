@@ -510,7 +510,7 @@ $ ansible aws-nodes -m ping
 }
 ```
 
-### Dynamic inventory
+### Dynamic Ansible inventory
 
 When using Amazon Web Services EC2, you could be managing several groups of servers. EC2 allows you to use placement groups, autoscale groups, security groups, and tags to organize and manage your instances. AWS EC2 is rich with meta-data about the instances.
 
@@ -526,9 +526,9 @@ Before we do that, we need to download the [ec2 ansible inventory script](https:
 
 #### Download the ansible ec2 inventory script, make it executable
 ```
-    wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/ec2.py -O ansible-ec2/ec2.py
-    chmod +x ansible-ec2/ec2.py
-    wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/ec2.ini -O ansible-ec2/ec2.ini
+wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/ec2.py -O ansible-ec2/ec2.py
+chmod +x ansible-ec2/ec2.py
+wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/ec2.ini -O ansible-ec2/ec2.ini
 ```
 
 ### Using a dynamic inventory
@@ -590,6 +590,23 @@ $ ansible -i ansible-ec2/ec2.py  us-west-2  -u ansible  -m ping
     "changed": false, 
     "ping": "pong"
 }
+```
+
+I don't know about you but I don't like passing around the `-i` and `-u` option on every command.
+Let's see what we can do to remedy this.
+
+### Installing Dynamic Inventory as the default hosts
+Another option besides using the `-i` is to copy the dynamic inventory script to `/etc/ansible/hosts` and `chmod +x` it. You will also need to copy the `ec2.ini` file to `/etc/ansible/ec2.ini`. Then we will be able to use ansible without passing the `-i` (making it a lot easier to use). 
+
+Let's install the dynamic inventory script and config.
+
+#### Installing dynamic inventory script as the default
+```sh
+wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/ec2.py -O ansible-ec2/ec2.py
+chmod +x ansible-ec2/ec2.py
+sudo cp ansible-ec2/ec2.py /etc/ansible/hosts
+wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/ec2.ini -O ansible-ec2/ec2.ini
+sudo cp ansible-ec2/ec2.ini /etc/ansible/ec2.ini
 ```
 
 ### Install ansible ec2 inventory script as part of ansible
