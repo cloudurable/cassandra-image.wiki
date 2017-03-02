@@ -595,7 +595,7 @@ $ ansible -i ansible-ec2/ec2.py  us-west-2  -u ansible  -m ping
 I don't know about you but I don't like passing around the `-i` and `-u` option on every command.
 Let's see what we can do to remedy this.
 
-### Installing Dynamic Inventory as the default hosts
+### Installing Dynamic Inventory as the default inventory
 Another option besides using the `-i` is to copy the dynamic inventory script to `/etc/ansible/hosts` and `chmod +x` it. You will also need to copy the `ec2.ini` file to `/etc/ansible/ec2.ini`. Then we will be able to use ansible without passing the `-i` (making it a lot easier to use). 
 
 Let's install the dynamic inventory script and config.
@@ -604,12 +604,33 @@ Let's install the dynamic inventory script and config.
 ```sh
 wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/ec2.py -O ansible-ec2/ec2.py
 chmod +x ansible-ec2/ec2.py
-sudo cp ansible-ec2/ec2.py /etc/ansible/hosts
+sudo cp ansible-ec2/ec2.py /etc/ansible/ec2.py
 wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/ec2.ini -O ansible-ec2/ec2.ini
 sudo cp ansible-ec2/ec2.ini /etc/ansible/ec2.ini
 ```
 
-### Install ansible ec2 inventory script as part of ansible
+You will also need these to environment variable which you can but in your ~/.bash_profile
+#### Environment varaibles needed to make dynamic inventory work
+```sh
+export ANSIBLE_HOSTS=/etc/ansible/ec2.py
+export EC2_INI_PATH=/etc/ansible/ec2.ini
+```
+
+Now when you use ansible, you will not have to specify `-i` every time.
+
+Let's try ansible using the dynamic inventory list without the `-i`.
+
+#### Using dynamic inventory without -i
+```
+$ ansible   tag_Name_cassandra_node  -u ansible -m ping
+54.218.113.95 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+
+```
+
+Now that we got rid of `-i` to specify the ansible dynamic inventory list script, let's get rid of the `-u` to specify the user. 
 
 ### Specifying default user via ~/.ssh/config
 
