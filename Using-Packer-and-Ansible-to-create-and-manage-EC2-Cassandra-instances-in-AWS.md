@@ -690,6 +690,17 @@ $ ssh node0
 $ ssh ec2-54-218-113-95.us-west-2.compute.amazonaws.com
 ```
 
+### Get ansible to use public DNS names instead of IP addresses
+
+
+#### /etc/ansible/ec2.ini 
+#### Change vpc_destination_variable = ip_address to vpc_destination_variable = public_dns_name
+```
+vpc_destination_variable = public_dns_name
+```
+
+
+
 ### Conclusion
 TBD
 
