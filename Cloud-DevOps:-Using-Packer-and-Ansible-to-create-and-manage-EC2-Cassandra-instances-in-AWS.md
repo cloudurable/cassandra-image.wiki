@@ -49,6 +49,7 @@ a lot of context. You can find the source for the first, second, third and this 
 at  our [Cloudurable Cassandra Image for Packer, EC2, Docker, AWS and Vagrant](https://github.com/cloudurable/cassandra-image).
 In later articles, we will setup a working cluster in AWS using VPCs, Subnets, Availability Zones and Placement groups.
 
+The source code for this article is in this [branch on github](https://github.com/cloudurable/cassandra-image/tree/article4-packer-ec2-ansible).
 
 ### Retrospective - Past Articles in this DevOps series
 
