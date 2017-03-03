@@ -1,36 +1,78 @@
-Although this article is part of a series about setting up Cassandra images and doing
-DevOps with Cassandra clusters, this particular article is useful for Developers and
-DevOps folks who want to create AMI images and manage those EC2 instances with Ansible
-even if they are not using Cassandra at all.
+This article is useful for developers and
+DevOps folks who want to create AWS AMI images and manage those EC2 instances with Ansible.
+Although this article is part of a series
+about setting up Cassandra images and doing DevOps with Cassandra clusters, the topics
+we will cover are applicable to AWS DevOps in general and this is
+even if you are not using Cassandra at all.
 
-We show how to use Packer to create images and how to run commands for provisioning
-with Ansible. Later we show how to setup ansible to talk to those EC2 instances.
-Then we show how to use ansible dynamic inventory management with EC2.
-If you are doing DevOps with AWS, ansible dynamic inventory management with EC2 is awesome.
+The [cassandra-image](https://github.com/cloudurable/cassandra-image) project has
+been using Vagrant and Ansible to setup a Cassandra Cluster for local testing.
+Now we are going to use ***Packer***, ***Ansible*** and ***EC2***. We will install systemd
+deamons to send OS logs and metrics to ***AWS CloudWatch***.
+
+### Overview
+This article covers the following:
+
+* Creating images (EC2 AMIs) with Packer
+* Using Packer from Ansilbe to provision an image (AWS AMI)
+* Installing systemd service that depend on other services and will auto-restart on failure
+* AWS command line tools to launch an EC2 instance
+* Setting up ansible to manage our EC2 instance (ansible uses ssh)
+* Setting up an `ssh-agent` and adding ssh identities (`ssh-add`)
+* Setting ssh using `~/.ssh/config` so we don't have to pass credentials around
+* Using ansible dynamic inventory with EC2
+* AWS command line tools to manage DNS entries with ***Route 53***
+
+> If you are doing DevOps with AWS, Ansible dynamic inventory management with EC2 is awesome.
+
+This article covers how to use Packer to create images and how to run commands for provisioning
+with Ansible. The Packer script is used create an image with ***Cassandra*** installed as a ***systemd*** service.
+With Packer, we also installs `metricsd`, a tool to send OS metrics to ***AWS CloudWatch metrics***,
+and `systemd-cloud-watch`, a tools to send `systemd` `journald` logs to ***AWS CloudWatch log***.
+Later the article shows how to setup ansible to talk to those our ***EC2 instances***.
+Then the artticle covers how to use ansible dynamic inventory management with EC2.
 A related topic, which is very important for DevOps is how to setup ssh config to simplify
 logging into remote machines: like creating simple aliases, auto-passing id files,
 auto-passing user id information.
 
-Lastly, we use *Route 53* to setup a DNS name for our new instance which we then
+
+Lastly, we use *AWS Route 53* to setup a DNS name for our new instance which we then
 use from ansible, and we never have to reconfigure our ansible config when we create
 a new AMI or EC2 instance. If you are using EC2 and you are not using ssh config files and
-ansible and your are doing DevOps, this article is a must. 
+ansible and your are doing DevOps, this article is a must.
 
-The [cassandra-image](https://github.com/cloudurable/cassandra-image) project has
-been using Vagrant and Ansible to setup a Cassandra Cluster for local testing.
-Now we are going to use with ***Packer*** and ***EC2***. We will install systemd
-deamons to send OS logs and metrics to ***AWS CloudWatch***.
+This is part 4 of this series of articles on creating a Cassandra image and DevOps.
+You don't actually need those articles to follow this one, but they might provide
+a lot of context. You can find the source for the first, second, third and this article
+at  our [Cloudurable Cassandra Image for Packer, EC2, Docker, AWS and Vagrant](https://github.com/cloudurable/cassandra-image).
+In later articles, we will setup a working cluster in AWS using VPCs, Subnets, Availability Zones and Placement groups.
 
-### Retrospective
 
-The first article in this series was about setting up a Cassandra [cluster with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (also appeared on DZone with some additional content [DZone Setting up a Cassandra Cluster with Vagrant](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-vagrant). The second article in this series was about [setting up SSL for a Cassandra cluster using Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html) (which also appeared with more content as [DZone Setting up a Cassandra Cluster with SSL](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-ssl)). The third article in this series was about setting up and using Ansible (building on the first two articles). This article (the 4th) will cover applying the tools and techniques from the first two article to build an image (EC2 AMI to be specific) that we can deploy to AWS/EC2. To do this we will use Packer, Ansible, and the Aws Command Line tools.
+### Retrospective - Past Articles in this DevOps series
 
-You don't actually need those articles to follow along, but they might provide a lot of context. You can find the source for the first and second article at our [Cloudurable Cassandra Image for Packer, EC2, Docker, AWS and Vagrant](https://github.com/cloudurable/cassandra-image). In later articles, we will setup a working cluster in AWS using VPCs, Subnets, Availability Zones and Placement groups.
+The first article in this series was about setting up a Cassandra
+[cluster with Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html)
+(also appeared on DZone with some additional content [DZone Setting up a Cassandra
+Cluster with Vagrant](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-vagrant).
+The second article in this series was about
+[setting up SSL for a Cassandra cluster using Vagrant](http://cloudurable.com/blog/cassandra-image-vagrant-cluster-example/index.html)
+(which also appeared with more content as
+[DZone Setting up a Cassandra Cluster with SSL](https://dzone.com/articles/setting-up-a-cassandra-cluster-with-ssl)).
+The third article in this series was about setting up and using Ansible (building on the first two articles).
+This article (the 4th) will cover applying the tools and techniques from the
+first two article to build an image (EC2 AMI to be specific) that we can deploy to AWS/EC2.
+To do this we will use Packer, Ansible, and the Aws Command Line tools.
+
 
 ### Packer EC2 support and Ansible
 
-[Packer](https://www.packer.io/) is used to creating machine and container images for multiple platforms from a single source configuration. We use Packer to create AWS EC2 AMIs (images) and docker images. Packer like Vagrant is from [HashiCorp](https://www.hashicorp.com/). [Packer can use Ansible playbooks](https://www.packer.io/docs/provisioners/ansible-local.html).
+[Packer](https://www.packer.io/) is used to creating machine and container images
+for multiple platforms from a single source configuration. We use Packer to
+create AWS EC2 AMIs (images) and docker images. Packer like Vagrant is from
+[HashiCorp](https://www.hashicorp.com/).
+[Packer can use Ansible playbooks](https://www.packer.io/docs/provisioners/ansible-local.html).
 
+This is our Packer script to create an EC2 instance.
 
 #### packer-ec2.json
 ```javascript
@@ -87,24 +129,32 @@ You don't actually need those articles to follow along, but they might provide a
 }
 ```
 
-Notice that we are using a [packer `amazon-ebs` builder](https://www.packer.io/docs/builders/amazon-ebs.html) to build an AMI image based on our local dev boxes EC2 setup.
+Notice that we are using a [packer `amazon-ebs` builder](https://www.packer.io/docs/builders/amazon-ebs.html)
+to build an AMI image based on our local dev boxes EC2 setup.
 
-Also notice that we use a series of Packer provisioners. The [packer `file` provisioner](https://www.packer.io/docs/provisioners/file.html) can copy files or directories to a machine image.
-The [packer `shell` provisioner](https://www.packer.io/docs/provisioners/shell.html) can run shell scripts. Lastly the [packer `ansible` provisioner](https://www.packer.io/docs/provisioners/ansible-local.html) can run ansible playbooks. We covered what `playbooks/ssh-addkey.yml` does in the previous article, but in short it sets up the keys so we use ansible with our Cassandra cluster nodes.
+Also notice that we use a series of Packer provisioners. The
+[packer `file` provisioner](https://www.packer.io/docs/provisioners/file.html)
+can copy files or directories to a machine image.
+The [packer `shell` provisioner](https://www.packer.io/docs/provisioners/shell.html)
+can run shell scripts. Lastly the [packer `ansible` provisioner](https://www.packer.io/docs/provisioners/ansible-local.html)
+can run ansible playbooks. We covered what `playbooks/ssh-addkey.yml` does in the previous article,
+but in short it sets up the keys so we use ansible with our Cassandra cluster nodes.
 
 ### Bash provisioning
 
-Before we started using ansible to do provisioning, we started using bash scripts that get reused for packer/docker, packer/aws and vagrant/virtual-box. The script `000-ec2-provision.sh` calls these provisioning scripts which were covered at varying degrees of coverage by the first three articles in this series.
+Before we started using ansible to do provisioning, we started using bash scripts
+that get reused for packer/docker, packer/aws and vagrant/virtual-box.
+The script `000-ec2-provision.sh` calls these provisioning scripts which were
+covered at varying degrees of coverage by the first three articles in this series.
+(This way we can use the same provisioning scripts with AMIs, Virtual Box and AWS EC2.)
 
 #### scripts/000-ec2-provision.sh
 ```
 #!/bin/bash
 set -e
 
-
 sudo cp -r /home/centos/resources/ /root/
 sudo mv /home/centos/scripts/ /root/
-
 
 echo RUNNING PROVISION
 sudo /root/scripts/000-provision.sh
@@ -121,21 +171,27 @@ sudo /root/scripts/040-install-certs.sh
 echo RUNNING SYTSTEMD SETUP
 sudo /root/scripts/050-systemd-setup.sh
 
-
 sudo chown -R cassandra /opt/cassandra/
-
-sudo sysctl --system
-
 sudo chown -R cassandra /etc/cassandra/
-
 
 ```
 
+We covered what each of those provisiong scripts does in the first three articles, but
+for those just joining us, they install packages, programs and configure stuff.
+
 ### metricsd to send OS metrics to AWS
 
-We are using [metricsd to read OS metrics and send data to AWS CloudWatch Metrics](https://github.com/cloudurable/metricsd). Metricsd gathers OS KPIs for [AWS CloudWatch Metrics](http://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CW_Support_For_AWS.html). We install this as a systemd process which depends on cassandra. We also install Cassandra as a [systemd process](http://cloudurable.com/blog/systemd-dependencies/index.html).
+We are using [metricsd to read OS metrics and send data to AWS CloudWatch Metrics](https://github.com/cloudurable/metricsd).
+Metricsd gathers OS KPIs for
+[AWS CloudWatch Metrics](http://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CW_Support_For_AWS.html).
+We install this as a systemd process which depends on cassandra. We also install
+Cassandra as a [systemd process](http://cloudurable.com/blog/systemd-dependencies/index.html).
 
-We use systemd unit quite a bit. We use systemd to start up Cloudurable Cassandra config scripts. We use systemd to start up Cassandra/Kafka, and to shut Cassandra/Kakfa down nicely. Since systemd is pervasive in all new mainstream Linux distributions, you can see that systemd is an important concept for DevOps.
+We use systemd unit quite a bit. We use systemd to start up Cloudurable Cassandra
+config scripts. We use systemd to start up Cassandra/Kafka, and to shut Cassandra/Kakfa
+(this article does not cover Kafka at all)
+down nicely. Since systemd is pervasive in all new mainstream Linux distributions,
+you can see that systemd is an important concept for DevOps.
 
 Metricsd gets installed as a systemd service by our provisioning scripts.
 
@@ -150,8 +206,14 @@ systemctl start  metricsd
 We use `systemctl enable` to install `metricsd` to start up on system start.
 We then use `systemctl start` to start `metricsd`.
 
-The metricsd system unit depends on the Cassandra service.
+
+We could write a whole article on `metricsd` and ***AWS CloudWatch metrics***, and
+perhaps we will. For more informatino about metricsd please see the
+[metricsd github project](https://github.com/cloudurable/metricsd).
+
+The `metricsd` system unit depends on the `Cassandra` service.
 The unit file is as follows.
+
 
 #### /etc/systemd/system/metricsd.service
 ```
@@ -178,7 +240,13 @@ WantedBy=multi-user.target
 
 ### systemd-cloud-watch to send OS logs to AWS log aggregation
 
-We are using [systemd-cloud-watch to read OS logs from systemd/journald and send data to AWS CloudWatch Log](https://github.com/cloudurable/systemd-cloud-watch). The `systemd-cloud-watch` daemon journald logs and aggregates them to [AWS CloudWatch Logging](http://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html). Just like `metricsd` we install `systemd-cloud-watch` as a systemd process which depends on cassandra. Remember that we also install Cassandra as a [systemd process](http://cloudurable.com/blog/systemd-dependencies/index.html), which we will cover in a moment.
+We are using
+[systemd-cloud-watch to read OS logs from systemd/journald and send data to AWS CloudWatch Log](https://github.com/cloudurable/systemd-cloud-watch).
+The `systemd-cloud-watch` daemon journald logs and aggregates them to
+[AWS CloudWatch Logging](http://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html).
+Just like `metricsd` we install `systemd-cloud-watch` as a systemd process which depends on cassandra.
+Remember that we also install Cassandra as a [systemd process](http://cloudurable.com/blog/systemd-dependencies/index.html),
+which we will cover in a moment.
 
 The `systemd-cloud-watch` daemon gets installed as a ***systemd service*** by our provisioning scripts.
 
@@ -217,9 +285,11 @@ TimeoutStartSec=60
 WantedBy=multi-user.target
 ```
 
-Note in order to use `metricsd` and `systemd-cloud-watch` we have to set up the right [AWS IAM roles](http://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/auth-and-access-control-cw.html), and the associate that with our instances when we start them up.
+Note in order to use `metricsd` and `systemd-cloud-watch` we have to set up the right
+[AWS IAM roles](http://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/auth-and-access-control-cw.html),
+and then associate that IAM instance role with our instances when we start them up.
 
-The systemd-cloud-watch.conf is set up to use the AWS log group `cassandra` as follows:
+The `systemd-cloud-watch.conf` is set up to use the AWS log group `cassandra` as follows:
 
 #### systemd-cloud-watch.conf
 ```
@@ -230,17 +300,23 @@ batchSize=5
 
 ```
 
-For this to work, we will have to create a log group.
+For this to work, we will have to create a log group called `cassandra`.
 
 #### Creating a AWS CloudWatch log group
 ```sh
 $ aws logs create-log-group  --log-group-name cassandra
 ```
 
+To learn more about `systemd-cloud-watch`, please see the
+[`systemd-cloud-watch` GitHub project](https://github.com/cloudurable/systemd-cloud-watch).
+
 ### Running Cassandra as a systemd service
 
-If Cassandra stops for whatever reason, we can attempt to restart it. The systemd unit file can ensure that our
-Cassandra service stays running.
+If Cassandra stops for whatever reason, systemd can attempt to restart it.
+The systemd unit file can ensure that our Cassandra service stays running.
+The `systemd-cloud-watch` utility will be sure to log all restarts to ***AWS CloudWatch***.
+
+Here is the systemd unit file for Cassandra.
 
 #### /etc/systemd/system/cassandra.service
 ```
@@ -266,7 +342,12 @@ User=cassandra
 WantedBy=multi-user.target
 ```
 
-The above will tells systemd to restart Cassandra in one minute if it goes down. Since we are using OS log aggregation to AWS Cloudwatch every time Cassandra goes down or is restarted by systemd, we will get log messages that we can create alerts and trigger in CloudWatch to then run AWS Lambdas that work with the rest of the AWS ecosystem. Critical bugs in queries or UDF or UFA could cause Cassandra to go down. These could be hard to track down and sporadic.
+The above will tells systemd to restart Cassandra in one minute if it goes down.
+Since we are using OS log aggregation to AWS Cloudwatch every time Cassandra goes
+down or is restarted by systemd, we will get log messages that we can create alerts
+and trigger in CloudWatch to then run AWS Lambdas that work with the rest of the
+AWS ecosystem. Critical bugs in queries or UDF or UFA could cause Cassandra to go down.
+These could be hard to track down and sporadic. Logging aggregation helps.
 
 ### Using Packer to build our ec2 AMI
 
@@ -277,26 +358,33 @@ To build the AWS AMI, we use `packer build` as follows.
 $ packer build packer-ec2.json
 ```
 
-After the packer build completes, it will print out the name of the AMI image it created (`ami-6db33abc`).
+After the packer build completes, it will print out the name of the AMI image it created, e.g., `ami-6db33abc`.
 
-### AWS CLI
-The [AWS Command Line Interface](http://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html) is the Swiss army knife of utilities to manage your AWS services.
+### Using AWS CLI to create our Cassandra EC2 instance
+The [AWS Command Line Interface](http://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html)
+is the Swiss army knife of utilities to manage your AWS services.
 
-> "With just one tool to download and configure, you can control multiple AWS services from the command line and automate them through scripts."
-> AWS CLI Docs
+> "With just one tool to download and configure, you can control multiple AWS services from
+> the command line and automate them through scripts."
+> --AWS CLI Docs
 
-It slices and dices from VPCs to running CloudFormations to backing up Cassandra snapshot files to S3. If you are working with AWS, you need the AWS CLI.
-
+It slices and dices from VPCs to running CloudFormations to backing up Cassandra
+snapshot files to S3. If you are working with AWS, you need the AWS CLI.
 
 ### Automating EC2 image creation with AWS CLI
-Starting up the an EC2 instance with the right, AMI id, IAM instance role, into the right subnet, using the right security groups, with the right key name can be tedious. Instead of using the AWS console, we use the `aws` command line. We create four scripts to automate creating and connecting to EC2 instances:
+Starting up the an EC2 instance with the right, AMI id, IAM instance role, into
+the right subnet, using the right security groups, with the right key name can be
+tedious. Instead of using the AWS console, we use the `aws` command line. We create
+four scripts to automate creating and connecting to EC2 instances:
 
 * ***bin/ec2-env.sh*** - setups common AWS references to subnets, security groups, key pairs
 * ***bin/create-ec2-instance.sh*** - uses [aws command line](http://docs.aws.amazon.com/cli/latest/userguide/installing.html) to create an ec2 instance
 * ***bin/login-ec2-cassandra.sh*** Uses ssh to log into Cassandra node we are testing
 * ***bin/get-IP-cassandra.sh*** Uses ***aws command line*** to get the public IP address of the cassandra instance
 
-Note to parse the JSON coming back from the ***aws command line** we use `jq`. Note that [jq](https://stedolan.github.io/jq/) is a lightweight command-line JSON processor. To download and install jq see the [jq download documents](https://stedolan.github.io/jq/download/).
+Note to parse the JSON coming back from the ***aws command line** we use `jq`.
+Note that [jq](https://stedolan.github.io/jq/) is a lightweight command-line JSON processor.
+To download and install `jq` see the [jq download documents](https://stedolan.github.io/jq/download/).
 
 #### bin/create-ec2-instance.sh Create an EC2 instance based on our new AMI from Packer
 ```sh
@@ -342,10 +430,17 @@ export PEM_FILE="${HOME}/.ssh/${KEY_NAME_CASSANDRA}.pem"
 export IAM_PROFILE_CASSANDRA=IAM_PROFILE_CASSANDRA
 export EC2_INSTANCE_NAME=cassandra-node
 ```
-Note that we created an AWS [key pair](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html) called `cloudurable-us-west-2`. You will need to create a [VPC security group with ssh access](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-network-security.html). You should lock it down to only accept ssh connections from your IP. At this stage, you can use a default VPC, and for now use a public subnet.
-Replace the ids above with your subnet (`SUBNET_CLUSTER`), you key pair (`KEY_NAME_CASSANDRA`), your AMI (`AMI_CASSANDRA`), and your IAM instance role (`IAM_PROFILE_CASSANDRA`). The IAM instance role should have access to create logs and metrics for CloudWatch.
+Note that we created an AWS [key pair](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html)
+called `cloudurable-us-west-2`. You will need to create a
+[VPC security group with ssh access](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-network-security.html).
+You should lock it down to only accept ssh connections from your IP. At this stage,
+you can use a default VPC, and for now use a public subnet.
+Replace the ids above with your subnet (`SUBNET_CLUSTER`), you key pair (`KEY_NAME_CASSANDRA`),
+your AMI (`AMI_CASSANDRA`), and your IAM instance role (`IAM_PROFILE_CASSANDRA`).
+The IAM instance role should have access to create logs and metrics for ***AWS CloudWatch***.
 
-The login script (`login-ec2-cassandra.sh`) uses ssh to log into the instance, but to know what IP to use, it uses `get-IP-cassandra.sh`
+The login script (`login-ec2-cassandra.sh`) uses ssh to log into the instance,
+but to know what IP to use, it uses `get-IP-cassandra.sh`
 
 #### bin/login-ec2-cassandra.sh Log into new EC2 instance using ssh
 ```sh
@@ -362,7 +457,9 @@ ssh -i  "$PEM_FILE"  centos@`bin/get-IP-cassandra.sh`
 
 ```
 
-Ensure you create a key pair in AWS. Copy it to `~/.ssh` and then [run `chmod 400` on the pem file](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AccessingInstancesLinux.html). Note the above script uses `bin/get-IP-cassandra.sh` to get the IP address of the server as follows:
+Ensure you create a key pair in AWS. Copy it to `~/.ssh` and then
+[run `chmod 400` on the pem file](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AccessingInstancesLinux.html).
+Note the above script uses `bin/get-IP-cassandra.sh` to get the IP address of the server as follows:
 
 #### bin/get-IP-cassandra.sh Get public IP address of new EC2 instance using aws cmdline
 ```sh
@@ -386,6 +483,7 @@ $ bin/create-ec2-instance.sh
 ```
 
 Let's show how to check to see if everything is up and running.
+
 #### Interactive session showing everything running
 ```sh
 $ pwd
@@ -441,23 +539,34 @@ Mar 01 02:30:45 ip-172-31-5-57 systemd-cloud-watch[5241]: repeater INFO: 2017/03
 
 ```
 
-Notice that we use `systemctl status systemd-cloud-watch`, `systemctl status cassandra`, and `systemctl status metricsd` to ensure it is all working.
+Notice that we use `systemctl status systemd-cloud-watch`, `systemctl status cassandra`,
+and `systemctl status metricsd` to ensure it is all working.
 
 ### Ansible and EC2
 
 Although we have base images, since Cassandra is stateful, we will want the ability to update the images in place.
 
-The options for configuration and orchestration management are endless (Puppet, Chef, Boto, etc.). This article and Cloudrable uses Ansible for many of these tasks. Ansible is an agentless architecture and works over ssh as we covered in our last article. There are some very nice Ansible/AWS integrations which will try to cover in future articles.
+The options for configuration and orchestration management are endless (Puppet, Chef, Boto, etc.).
+This article and ***Cloudrable*** uses Ansible for many of these tasks.
+Ansible is an agentless architecture and works over ***ssh*** (secure shell) as we covered in our last
+article ([Setting up Ansible for our Cassandra Cluster to do DevOps tasks](http://cloudurable.com/blog/ansible-cassandra-vagrant-devops/index.html)).
+There are some very nice ***Ansible/AWS*** integrations which will try to cover in future articles.
 
-The Ansible framework allows DevOps staff to run commands against Amazon EC2 instances as soon as they are available. This is very suitable for provisioning hosts in a Cassandra cluster as well as performing routing tasks like replacing a failed node, backing up a node, profiling, performing a rolling upgrade and more.
+The Ansible framework allows DevOps staff to run commands against Amazon EC2
+instances as soon as they are available. This is very suitable for provisioning
+hosts in a Cassandra cluster as well as performing routine DevOps tasks like replacing
+a failed node, backing up a node, profiling Cassandra, performing a rolling upgrade and more.
 
-Since Ansible relies `ssh`, we should make sure that `ssh` is working for us.
+Since Ansible relies on `ssh`, we should make sure that `ssh` is working for us.
 
 ### Debugging possible ssh problems before we get started with ansible
 
-Before you go about using ansible with AWS/EC2 to manage your Cassandra clusters, you have to make sure that you can in fact connect with ssh.
+Before you go about using ansible with AWS/EC2 to manage your Cassandra clusters,
+you have to make sure that you can in fact connect with ssh.
 
 The first step in our journey is to get the IP of the EC2 instance that you just launched.
+
+Let's get the IP of the new instance.
 
 #### Getting the IP
 ```sh
@@ -465,7 +574,8 @@ $ bin/get-IP-cassandra.sh
 54.218.113.95
 ```
 
-Now we can log in with the `pem` file associated with our AWS key-pair that we used to launch our Cassandra EC2 instance.
+Now we can log in with the `pem` file associated with our AWS key-pair that we
+used to launch our Cassandra EC2 instance.
 
 Let's see if that works.
 
@@ -487,10 +597,15 @@ Let's see if we can log in with that.
 ssh -i ~/.ssh/test_rsa  ansible@54.218.113.95
 ```
 
-If you can log in with the `pem` but not the rsa key we created for the test cluster, then you have an issue with a key mismatch (perhaps). You could try to regenerate the keys with `bin/setupkeys-cassandra-security.sh` then either copy them with `scp` copy or upload them with the [ansible file/copy module or file/synchronize module](http://docs.ansible.com/ansible/list_of_files_modules.html).
+If you can log in with the `pem` but not the rsa key we created for the test cluster,
+then you have an issue with a key mismatch (perhaps). You could try to regenerate
+the keys with `bin/setupkeys-cassandra-security.sh` then either copy them with
+`scp` copy or upload them with the
+[ansible file/copy module or file/synchronize module](http://docs.ansible.com/ansible/list_of_files_modules.html).
 
-Passing the key on each ansible command is tiresome, let's use the `ssh-agent` (discussed in the last article), to
-add (`ssh-add`) our cluster key identity (`~/.ssh/test_rsa`) to all ssh commands.
+Passing the key on each ansible command is tiresome, let's use the `ssh-agent`
+(discussed in the last [article](http://cloudurable.com/blog/ansible-cassandra-vagrant-devops/index.html)), to
+add (`ssh-add`) our cluster key identity (`~/.ssh/test_rsa`) to all `ssh` commands that we use (including ansible).
 
 #### Can I install the key and login using ssh-agent?
 ```sh
@@ -499,7 +614,8 @@ $ ssh-add ~/.ssh/test_rsa
 $ ssh ansible@54.218.113.95
 ```
 If you were able to log in with ssh, then you are ready to use ansible.
-To test that you can connect via ansible add these entries to the `inventory.ini` file in the project root.
+To test that you can connect via ansible add these entries to the `inventory.ini`
+file in the project root.
 
 ### Setting up Ansible using the inventory.ini
 
@@ -533,17 +649,28 @@ $ ansible aws-nodes -m ping
 
 ### Dynamic Ansible inventory
 
-When using Amazon Web Services EC2, you could be managing several groups of servers. EC2 allows you to use placement groups, autoscale groups, security groups, and tags to organize and manage your instances. AWS EC2 is rich with meta-data about the instances.
+When using Amazon Web Services EC2, you could be managing several groups of servers.
+EC2 allows you to use placement groups, autoscale groups, security groups, and tags
+to organize and manage your instances. AWS EC2 is rich with meta-data about the instances.
 
-If you are running Dev, QA, production or even green/blue deploys with CI and CD, you will be running many hosts over time. Hosts can come and go in EC2.  Because of the ephemeral nature of hosts, ansbile allows you to use external scripts to manage ansible inventory lists. There is such an [ansible inventory script for AWS EC2](http://docs.ansible.com/ansible/intro_dynamic_inventory.html#example-aws-ec2-external-inventory-script).
+If you are running Dev, QA, production or even green/blue deploys with CI and CD,
+you will be running many hosts over time. Hosts can come and go in EC2.  Because of the
+ephemeral nature of hosts in EC2, ansbile allows you to use external scripts to
+manage ansible inventory lists. There is such an
+[ansible inventory script for AWS EC2](http://docs.ansible.com/ansible/intro_dynamic_inventory.html#example-aws-ec2-external-inventory-script).
 
-As you can imagine if you are doing DevOps, ***ansible AWS EC2 dynamic inventory*** is a must.
+As you can imagine if you are doing DevOps, ***ansible AWS EC2 dynamic inventory***
+is a must.
 
-You can set up AWS via your `~/.aws/config` and `~/.aws/credentials` files, and if you installed the aws command line, then you likely have this setup or the requisite environment variables.
+You can set up AWS via your `~/.aws/config` and `~/.aws/credentials` files, and
+if you installed the aws command line, then you likely have this setup or the
+requisite environment variables.
 
 To use Ansible's -i command line option and specify the path to the script.
 
-Before we do that, we need to download the [ec2 ansible inventory script](https://aws.amazon.com/blogs/apn/getting-started-with-ansible-and-dynamic-amazon-ec2-inventory-management/) and mark it executable.
+Before we do that, we need to download the
+[ec2 ansible inventory script](https://aws.amazon.com/blogs/apn/getting-started-with-ansible-and-dynamic-amazon-ec2-inventory-management/)
+and mark it executable.
 
 #### Download the ansible ec2 inventory script, make it executable
 ```
@@ -554,10 +681,16 @@ wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/e
 
 ### Using a dynamic inventory
 
+Now let's use the dynamic inventory.
+
+Before we do that, let's add the pem associated with our AWS Key Pair to the `ssh-agent` as follows.
+
 #### Add centos pem file (key pair)
 ```
 $ ssh-add ~/.ssh/cloudurable-us-west-2.pem
 ```
+
+Then we can ping the EC2 instance with the ansible ping module as follows:
 
 #### Pass dynamic list to ansible use user centos
 ```sh
@@ -568,6 +701,17 @@ $ ansible -i ansible-ec2/ec2.py  tag_Name_cassandra_node  -u centos  -m ping
 }
 ```
 
+You might recall from the last article that we set up a user called `ansible`
+which used a RSA private key file that we created in the last article as well (`~/.ssh/test_rsa`).
+
+
+#### Add ansible users RSA private key file - test_rsa file
+```
+$ ssh-add `~/.ssh/test_rsa`
+```
+
+Now we can access ansible via the ansible user using  `~/.ssh/test_rsa` as our
+private key.
 
 #### Pass dynamic list to ansible use user ansible
 ```sh
@@ -577,11 +721,18 @@ $ ansible -i ansible-ec2/ec2.py  tag_Name_cassandra_node  -u ansible  -m ping
     "ping": "pong"
 }
 ```
-Often DevOps tasks require you to manage different machines, Ubuntu, CoreOS, CentOS, RedHat, Debian, AmazonLinux, they will have different users to log in with. It is a good idea to create a common user like `ansible` to run `ansible` commands.
 
-The AWS inventory list command uses security groups, VPC ids, instance id, image type, EC2 tags, AZ, scalling groups, region and more to group EC2 instances to run ansible commands against, which is very flexible for DevOps operations.
+Often DevOps tasks require you to manage different machines, Ubuntu, CoreOS, CentOS,
+RedHat, Debian, AmazonLinux, they will have different users to log in with.
+It is a good idea to create a common user like `ansible` to run `ansible` commands.
 
-Let's see a list of all of the tags our one Cassandra EC2 instance is exposed under.
+
+The AWS inventory list command uses security groups, VPC ids, instance id, image type,
+EC2 tags, AZ, scalling groups, region and more to group EC2 instances to run ansible
+commands against, which is very flexible for DevOps operations.
+
+Let's see a list of all of the aliases and ansible groups that our one Cassandra
+EC2 instance is exposed under.
 
 #### Show all ansible groups that our Cassandra EC2 instance can be accessed by
 ```sh
@@ -617,7 +768,10 @@ I don't know about you but I don't like passing around the `-i` and `-u` option 
 Let's see what we can do to remedy this.
 
 ### Installing Dynamic Inventory as the default inventory
-Another option besides using the `-i` is to copy the dynamic inventory script to `/etc/ansible/hosts` and `chmod +x` it. You will also need to copy the `ec2.ini` file to `/etc/ansible/ec2.ini`. Then we will be able to use ansible without passing the `-i` (making it a lot easier to use).
+Another option besides using the `-i` is to copy the dynamic inventory script
+to `/etc/ansible/hosts` and `chmod +x` it. You will also need to copy the
+`ec2.ini` file to `/etc/ansible/ec2.ini`. Then we will be able to use ansible without
+passing the `-i` (making it a lot easier to use).
 
 Let's install the dynamic inventory script and config.
 
@@ -630,7 +784,8 @@ wget https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/e
 sudo cp ansible-ec2/ec2.ini /etc/ansible/ec2.ini
 ```
 
-You will also need these to environment variable which you can but in your ~/.bash_profile
+You will also need these to environment variable which you can but in your ``~/.bash_profile`.
+
 #### Environment varaibles needed to make dynamic inventory work
 ```sh
 export ANSIBLE_HOSTS=/etc/ansible/ec2.py
@@ -651,26 +806,32 @@ $ ansible   tag_Name_cassandra_node  -u ansible -m ping
 
 ```
 
-Now that we got rid of `-i` to specify the ansible dynamic inventory list script, let's get rid of the `-u` to specify the user.
+Now that we got rid of `-i` to specify the ansible dynamic inventory list script,
+let's get rid of the `-u` to specify the user.
 At least let's try.
 
 ### Specifying default user via ~/.ssh/config
 
 If you're like most developers doing DevOps, you have a half dozen remote servers
-(or these days, local virtual machines, EC2 instances, Docker containers) you might need to deal with.
+(or these days, local virtual machines, EC2 instances, Docker containers)
+you might need to deal with.
 
 Remembering all of those user names, passwords, domain names, and command line options to ssh can be daunting.
-You will want a way to [simplify your life with an ssh config file](http://nerderati.com/2011/03/17/simplify-your-life-with-an-ssh-config-file/).
+You will want a way to
+[simplify your life with an ssh config file](http://nerderati.com/2011/03/17/simplify-your-life-with-an-ssh-config-file/).
 
-You can create an [ssh config file](https://www.cyberciti.biz/faq/create-ssh-config-file-on-linux-unix/) that
-configures host names, user names, and private keys to connect to ssh. There are [many custom ssh config options](https://linux.die.net/man/5/ssh_config)
-to [configure ssh and make life easier](https://www.digitalocean.com/community/tutorials/how-to-configure-custom-connection-options-for-your-ssh-client).
+You can create an
+[ssh config file](https://www.cyberciti.biz/faq/create-ssh-config-file-on-linux-unix/)
+that configures host names, user names, and private keys to connect to ssh. There are
+[many custom ssh config options](https://linux.die.net/man/5/ssh_config)
+to
+[configure ssh and make life easier](https://www.digitalocean.com/community/tutorials/how-to-configure-custom-connection-options-for-your-ssh-client).
 
 
 We will show how to configure ``~/.ssh/config` to make logging into our EC2 instance easier, and eventually
 get rid of the need to run the `ssh-agent` or use the `-i` option when using ansible.
 
-We wrote a small bash script that gets the DNS name of our instance as follows:
+We wrote a small bash script that gets the DNS name of our instance using the aws command line as follows:
 
 #### bin/get-DNS-name-cassandra.sh - Get the DNS name of our Cassandra EC2 instance using aws command line
 ```
@@ -692,10 +853,11 @@ bin/get-DNS-name-cassandra.sh
 ec2-54-218-113-95.us-west-2.compute.amazonaws.com
 ```
 
+Now let's see the IP address associated with this instance.
 
 #### EC2 Cassandra host
 ```
-host ec2-54-218-113-95.us-west-2.compute.amazonaws.com
+$ host ec2-54-218-113-95.us-west-2.compute.amazonaws.com
 54.218.113.95
 ```
 
@@ -704,6 +866,7 @@ IP address of our Cassandra node (that we created with packer and launched with 
 aws command line tools).
 
 Now we can configure ` ~/.ssh/config` to use this information.
+
 #### ~/.ssh/config
 ```
 # Note we can use wild star so any that match this pattern will work.
@@ -728,15 +891,17 @@ Host cnode0
 
 ```
 
-Read the comments in the file.
-Now when we log into cnode0 using ssh
+Read the comments in the file above.
+
+Now when we log into cnode0 using ssh as follows:
 
 #### ssh cnode0
 ```
 $ ssh cnode0
 ```
 
-Note that `cnode0` is an alias that we setup in `~/.ssh/config`.
+Note that `cnode0` is an alias that we setup in `~/.ssh/config` and that we don't
+have to use the `-i` option to pass the identity file or use the users name..
 
 Given the above config, you can also log into the Cassandra dev instance with
 its public domain name as follows:
@@ -745,6 +910,9 @@ its public domain name as follows:
 ```
 $ ssh ec2-54-218-113-95.us-west-2.compute.amazonaws.com
 ```
+
+The above uses the `Host *.us-west-2.compute.amazonaws.com` which is a domain pattern
+that would work for all ec2 instances in the `us-west-2` AWS region.
 
 ### Attempt Get ansible to use public DNS names instead of IP addresses (does not work)
 
@@ -763,11 +931,11 @@ vpc_destination_variable = public_dns_name
 Then `ec2.py` will use the public domain names from EC2 instead of public ip addresses
 e.g., `ec2-54-218-113-95.us-west-2.compute.amazonaws.com` instead of `54.218.113.95`.
 
-But then all of the ansible commands stop working. It seem, as best that I can tell,
+But then all of the ansible commands stop working. It seems, as best that I can tell,
 that ansible does not like domain names with dashes. We searched for a work around for this
 and could not find it. If you know the answer, please write us.
 
-We even tried to add this directly to inventory.ini.
+We even tried to add this directly to `inventory.ini`.
 
 #### adding ec2 host direct
 ```
@@ -782,18 +950,24 @@ but we never got the `ec2.py` to work with the longer DNS names.
 
 This is either ansible not handling dashes or [long dns name problem](https://github.com/ansible/ansible/issues/15508).
 The fix seems to be in the comments of this [fix for EC2 domain name being to long for Ansible](https://github.com/ansible/ansible/issues/11536),
-but again worked but only in the non-dynanmic config. Essentially, we tried the fix and it did not work (still getting `ERROR! Specified hosts and/or --limit does not match any hosts`).
+but again worked but only in the non-dynanmic config.
+Essentially, we tried the fix and it did not work (still getting `ERROR! Specified hosts and/or --limit does not match any hosts`).
 
 The only real limitation here is that when you use ansible with `ec2.py`
 that you will need to pass the user and continue to use `ssh-agent` and `ssh-add`.
 
-This is not so bad, but I still wish there was a way to use ansible without passing a user name and
-identity file just like we have with `ssh`. And there is, but it involves ***AWS Route 53*** and configuring ``~/ssh/config`.
+This is not so bad, but I still wish there was a way to use ansible without passing
+a user name and
+identity file just like we have with `ssh`. And there is, but it involves ***AWS Route 53***
+and configuring ``~/ssh/config`.
+
 
 ### Using ansible without passing the id file or username
 
-One way to use ansible with our Cassandra cluster is to create DNS names for the Cassandra nodes that we want to manage.
-The problem with using the public IP address or the AWS generated DNS name is that they change each time we terminate and
+Another way to use ansible with our Cassandra cluster is to create DNS names for
+the Cassandra nodes that we want to manage.
+The problem with using the public IP address or the AWS generated DNS name is
+that they change each time we terminate and
 recreate the instance. We plan on terminating and recreating the instance a lot.
 
 This is where DNS comes in and ***AWS route 53***. After we create the instance,
@@ -824,11 +998,44 @@ export NODE0_DNS="node0.cas.dev.cloudurable.com."
 ```
 
 Now let's define a new script that will use the aws command line.
-We will use the [aws route53 change-resource-record-sets](http://docs.aws.amazon.com/cli/latest/reference/route53/change-resource-record-sets.html)
+We will use the
+[aws route53 change-resource-record-sets](http://docs.aws.amazon.com/cli/latest/reference/route53/change-resource-record-sets.html)
 to associate a DNS name with the IP address as follows:
 
 #### bin/associate-DNS-with-IP.sh
 ```sh
+#!/bin/bash
+set -e
+
+source bin/ec2-env.sh
+
+IP_ADDRESS=`bin/get-IP-CASSANDRA.sh`
+
+
+REQUEST_BATCH="
+{
+\"Changes\":[
+    {
+        \"Action\": \"UPSERT\",
+        \"ResourceRecordSet\": {
+                \"Type\": \"A\",
+                \"Name\": \"$NODE0_DNS\",
+                \"TTL\": 300,
+                \"ResourceRecords\": [{
+                    \"Value\": \"$IP_ADDRESS\"
+                }]
+        }
+    }
+]
+}
+"
+
+echo "$REQUEST_BATCH"
+
+changeId=$(aws route53 change-resource-record-sets --hosted-zone-id "$HOSTED_ZONE_ID" --change-batch "$REQUEST_BATCH" \
+| jq --raw-output .ChangeInfo.Id)
+
+aws route53 wait resource-record-sets-changed --id "$changeId"
 
 ```
 
@@ -858,7 +1065,7 @@ Notice we are using `UPSERT` which will update or add the `A` record to
 Route 53's DNS resources that associates the name `node0.cas.dev.cloudurable.com.`
 with the IP address `54.218.113.95`.
 
-Now that we have a domain name, and it is scripted
+Now that we have a domain name, and it is scripted/automated
 (we added a call to `bin/associate-DNS-with-IP.sh` into `bin/create-ec2-cassandra.sh`),
 we can configure `~/.ssh/config` to use this domain name which will not change like the
 public IP our our Cassandra instance.
@@ -885,8 +1092,10 @@ Host cnode0
 
 ```
 
-Notice we added the pattern `*.cas.dev.cloudurable.com` (where `cas` stands for Cassandra and `dev` means this is our development environment).
-We also added a alias for our Cassandra instance called `cnode0` that refers to `node0.cas.dev.cloudurable.com`.
+Notice we added the pattern `*.cas.dev.cloudurable.com` (where `cas` stands for
+Cassandra and `dev` means this is our development environment).
+We also added a alias for our Cassandra instance called `cnode0` that refers to
+`node0.cas.dev.cloudurable.com`.
 
 We can ssh into `cnode` or `node0.cas.dev.cloudurable.com` without passing the
 user name or identity file (private key) each time.
