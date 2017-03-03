@@ -1,6 +1,6 @@
 Although this article is part of a series about setting up Cassandra images and doing
 DevOps with Cassandra clusters, this particular article is useful for Developers and
-DevOps folks who want to create AMI images and manage those images with Ansible
+DevOps folks who want to create AMI images and manage those EC2 instances with Ansible
 even if they are not using Cassandra at all.
 
 We show how to use Packer to create images and how to run commands for provisioning
