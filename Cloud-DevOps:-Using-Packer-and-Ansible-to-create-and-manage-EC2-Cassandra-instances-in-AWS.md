@@ -1,3 +1,4 @@
+```
 +++
 
 Categories = [ "ansible", "Cassandra", "ssh config", "ssh", "cloudurable","aws command line", "ec2", "DevOps"]
@@ -6,6 +7,7 @@ title = "Cloud DevOps: Packer, Ansible, SSH and AWS/EC2"
 Tags = [ "ansible", "Cassandra", "ssh config", "ssh", "cloudurable","aws command line", "ec2", "DevOps"]
 banner = "img/banners/processor.png"
 +++
+```
 
 ## Cloud DevOps: Using Packer, Ansible/SSH and AWS command line tools to create and manage EC2 Cassandra instances in AWS
 
