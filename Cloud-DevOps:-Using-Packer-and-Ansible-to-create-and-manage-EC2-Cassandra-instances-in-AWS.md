@@ -1,3 +1,5 @@
+# Cloud DevOps: Using Packer and Ansible to create and manage EC2 Cassandra instances in AWS
+
 This article is useful for developers and
 DevOps folks who want to create AWS AMI images and manage those EC2 instances with Ansible.
 Although this article is part of a series
@@ -1161,10 +1163,74 @@ We can rebuild our server at will. Each time we do, our creation script will upd
 the IP address to look at the new server. Then all of our scripts will continue
 to work.
 
+### Using Ansible to manage our cluster
 
+We won't do much actual cluster management in this article per se.
+And, unlike our last article that used Vagrant and ansible, we don't have a cluster per se
+(or rather we have a cluster of one).
+
+We can now use Ansible for our Cassandra Cluster to do automate common DevOps tasks.
+
+
+
+#### Ansible running nodetool against all nodes
+```
+ansible aws-nodes -a "/opt/cassandra/bin/nodetool describecluster"
+cnode0 | SUCCESS | rc=0 >>
+Cluster Information:
+       Name: Test Cluster
+       Snitch: org.apache.cassandra.locator.DynamicEndpointSnitch
+       Partitioner: org.apache.cassandra.dht.Murmur3Partitioner
+       Schema versions:
+               86afa796-d883-3932-aa73-6b017cef0d19: [127.0.0.1]
+
+node0.cas.dev.cloudurable.com | SUCCESS | rc=0 >>
+Cluster Information:
+       Name: Test Cluster
+       Snitch: org.apache.cassandra.locator.DynamicEndpointSnitch
+       Partitioner: org.apache.cassandra.dht.Murmur3Partitioner
+       Schema versions:
+               86afa796-d883-3932-aa73-6b017cef0d19: [127.0.0.1]
+
+```
+
+Let’s say that we wanted to update a schema or do a rolling restart of our Cassandra nodes,
+which could be a very common task. Perhaps before the update, we want to decommission
+the node and back things up. To do this sort of automation, we could create an Ansible playbook.
+
+Let's run an Ansible playbook from the last article.
+
+#### Running describe-cluster playbook
+```
+$ ansible-playbook playbooks/describe-cluster.yml --verbose
+Using /Users/jean/github/cassandra-image/ansible.cfg as config file
+
+PLAY [aws-nodes] ***************************************************************
+
+TASK [Run NodeTool Describe Cluster command] ***********************************
+changed: [node0.cas.dev.cloudurable.com] => {"changed": true, "cmd": ["/opt/cassandra/bin/nodetool", "describecluster"],
+"delta": "0:00:02.192589", "end": "2017-03-03 08:02:58.537371", "rc": 0, "start": "2017-03-03 08:02:56.344782",
+"stderr": "", "stdout": "Cluster Information:\n\tName: Test Cluster\n\tSnitch:
+org.apache.cassandra.locator.DynamicEndpointSnitch\n\tPartitioner: org.apache.cassandra.dht.Murmur3Partitioner
+\n\tSchema versions:\n\t\t86afa796-d883-3932-aa73-6b017cef0d19: [127.0.0.1]", "stdout_lines": ["Cluster Information:",
+"\tName: Test Cluster", "\tSnitch: org.apache.cassandra.locator.DynamicEndpointSnitch",
+...
+PLAY RECAP *********************************************************************
+cnode0                        : ok=1    changed=1    unreachable=0    failed=0
+node0.cas.dev.cloudurable.com : ok=1    changed=1    unreachable=0    failed=0
+
+```
 
 ### Conclusion
-TBD
+
+This article covered how to create Amazon AMI with Packer, how to provision with Packer/Ansible, how
+to install services as systemd service, how to create EC2 instances and manage them with the AWC command line.
+We spend quite a bit of time on setting up ssh and ansible with some specifics for EC2. Lastly
+we showed how to add DNS entires using ***Route 53*** AWS command line tools.
+
+Ansible, Packer and the AWS command line are must have tools for DevOps who want to create
+immutable infrastructure, provide continuous integration and deployment of Cassandra clusters using AWS.
+
 
 #### Authors
 Written by R. Hightower and JP Azar.
