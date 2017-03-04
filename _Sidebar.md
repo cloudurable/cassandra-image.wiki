@@ -10,9 +10,6 @@ Please take some time to read the <a href="http://cloudurable.com/advantages/ind
 Cloudurable provides:
 
 * [Subscription Cassandra support to streamline DevOps](http://cloudurable.com/subscription_support_benefits_cassandra/index.html) ([Support subscription pricing for Cassandra and Kafka in AWS](http://cloudurable.com/subscription_support/index.html))
-* [Quickstart Mentoring Consulting for Developers and DevOps](http://cloudurable.com/service-quick-start-mentoring-cassandra-or-kafka-aws-ec2/index.html)
-* [Architectural Analysis Consulting](http://cloudurable.com/service-architecture-analysis-cassandra-or-kafka-aws-ec2/index.html)
-* [Training and mentoring for Cassandra and Kafka for DevOps and Developers](http://cloudurable.com/cassandra-course/index.html?q=mentoring)
 * [Cassandra Course](http://cloudurable.com/cassandra-course/index.html)
 * [Cassandra Consulting: Quick Start](http://cloudurable.com/service-quick-start-mentoring-cassandra-or-kafka-aws-ec2/index.html)
 * [Cassandra Consulting: Architecture Analysis](http://cloudurable.com/service-architecture-analysis-cassandra-or-kafka-aws-ec2/index.html)
