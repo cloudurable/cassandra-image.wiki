@@ -331,6 +331,7 @@ aws --region ${REGION} cloudformation create-stack --stack-name ${ENV}-vpc-cassa
 
 ```
 
+This is our base VPC setup. We will add to it as we continue. 
 
 
 
