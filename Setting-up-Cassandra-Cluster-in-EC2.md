@@ -744,6 +744,49 @@ DNS name will vary. Then we use this `bastion` to tunnel ssh to the Cassandra in
 This `ProxyCommand` of the [ssh client config](https://linux.die.net/man/5/ssh_config) runs the command `ssh `bastion -W host:port` and then talk to the standard in/out of that command as if the remote connection (specified by `-W`). The `%h` is for the hostname and the `%p` is port.
 
 
+Now `cassandra.node0` is a bit special because it is a seed server, but other Cassandra Nodes will be a bit nameless so to speak. We want a way to configure them without naming each one, and while we are at for speed we want to use ***SSH multiplexing***.
+
+ 
+
+#### ~/.ssh/config
+```
+Host 10.0.1.*
+    ForwardAgent yes
+    IdentityFile ~/.ssh/test_rsa
+    ProxyCommand ssh bastion  -W  %h:%p
+    User ansible
+    ControlMaster auto
+    ControlPath ~/.ssh/ansible-%r@%h:%p
+    ControlPersist 5m
+
+```
+Ideas for this setup came from the [running ansible through SSH bastion host](http://blog.scottlowe.org/2015/12/24/running-ansible-through-ssh-bastion-host/) on Scott's WebLog. 
+
+#### ansible.cfg -
+```
+...
+[ssh_connection]
+ssh_args = -o ControlMaster=auto -o ControlPersist=30m
+control_path = %(directory)s/%%h-%%p-%%r
+
+```
+
+#### inventory.ini -
+```
+[cassandra-nodes]
+cassandra.node0
+
+
+[bastion]
+bastion
+
+```
+
+### Side Note: Local to project ssh config so we can check it in. 
+
+If we use the `-F` parameter as an `ssh_args` in `ansible.cfg/ssh_connection` then we can specify . Now we can keep all these files in source control by adding this `[ssh_connection] \n ssh_args =  -F ssh/ssh.config -o ControlMaster=auto -o ControlPersist=30m` to `ansible.cfg` in the project directory of this Ansible/Cassandra tutorial. This is another trick from [blog post: running ansible through a bastion](http://blog.scottlowe.org/2015/12/24/running-ansible-through-ssh-bastion-host/)
+
+
 ### Running ansible commands via a bastion server
 ```sh
 
