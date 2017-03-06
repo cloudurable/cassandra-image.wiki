@@ -533,3 +533,77 @@ aws --region ${REGION} cloudformation update-stack --stack-name ${ENV}-vpc-cassa
 
 http://docs.aws.amazon.com/cli/latest/reference/cloudformation/update-stack.html
 
+
+#### List the output variables
+```sh
+
+$ aws cloudformation describe-stacks --stack-name dev-vpc-cassandra | jq .Stacks[].Outputs[]
+
+```
+
+Output
+```javascript
+{
+  "Description": "Subnet Private Id",
+  "OutputKey": "subnetPrivateOut",
+  "OutputValue": "subnet-XXe5453a"
+}
+{
+  "Description": "Cassandra Database Node security group for Cassandra Cluster",
+  "OutputKey": "securityGroupCassandraNodesOutput",
+  "OutputValue": "sg-XX527048"
+}
+{
+  "Description": "Subnet Public Id",
+  "OutputKey": "subnetPublicOut",
+  "OutputValue": "subnet-XXe5453c"
+}
+{
+  "Description": "Security Group Bastion for managing Cassandra Cluster Nodes with Ansible",
+  "OutputKey": "securityGroupBastionOutput",
+  "OutputValue": "sg-XX527040"
+}
+
+```
+
+
+Now we can modify the `bin/ec2-env.sh`.
+
+#### env file
+```sh
+#!/bin/bash
+set -e
+
+
+export REGION=us-west-2
+export ENV=dev
+export KEY_PAIR_NAME="cloudurable-$REGION"
+export PEM_FILE="${HOME}/.ssh/${KEY_PAIR_NAME}.pem"
+export SUBNET_PUBLIC=subnet-XXe5453a
+export SUBNET_PRIVATE=subnet-XXe5453b
+export CLOUD_FORMER_S3_BUCKET=cloudurable-cloudformer-templates
+export HOSTED_ZONE_ID="XXNXWWXWZXEXHJ-NOT-REAL"
+
+
+
+export BASTION_NODE_SIZE=t2.small
+export BASTION_SECURITY_GROUP=sg-XX527040
+export BASTION_AMI=ami-XXb3310e
+export BASTION_EC2_INSTANCE_NAME="bastion.${ENV}.${REGION}"
+export BASTION_DNS_NAME="bastion.${ENV}.${REGION}.cloudurable.com."
+
+
+export CASSANDRA_NODE_SIZE=m4.large
+export CASSANDRA_AMI=ami-XXb3310f
+export CASSANDRA_SECURITY_GROUP=sg-XX527048
+export CASSANDRA_IAM_PROFILE=IAM_PROFILE_CASSANDRA
+export CASSANDRA_EC2_INSTANCE_NAME="cassandra-node.${ENV}.${REGION}"
+export CASSANDRA_DNS_NAME="node0.${ENV}.${REGION}.cloudurable.com."
+
+``` 
+
+
+Just like a war plan does not survive the first battle, variable names do not survive the first refactor to add a feature. 
+
+
+
