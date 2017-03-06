@@ -333,5 +333,18 @@ aws --region ${REGION} cloudformation create-stack --stack-name ${ENV}-vpc-cassa
 
 This is our base VPC setup. We will add to it as we continue. 
 
+We added three more variables to our `ec2-env.sh` file as follows:
+
+#### ec2-env.sh - KEY name, aws REGION, name of S3 bucket to store CloudFormation templates
+```sh
+export KEY=KEY_NAME_CASSANDRA
+export REGION=us-west-2
+export CLOUD_FORMER_BUCKET=cloudurable-cloudformer-templates
+```
+
+You might recall that our `ec2-env.sh` file specifies security groups id, subnets id, IAM profile name, etc. 
+
+We were using the default VPC, but now we want to use the VPC, subnet, etc. that we just created. 
+
 
 
