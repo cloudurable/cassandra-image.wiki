@@ -652,7 +652,29 @@ Now let's run this script.
 $ bin/create-ec2-instance-bastion.sh
 bastion i-069819c22bbd379ab is being created
 i-069819c22bbd379ab was tagged waiting to login
+IP ADDRESS 55.222.33.66 bastion.dev.us-west-2.cloudurable.com.
 
+{
+"Changes":[
+    {
+        "Action": "UPSERT",
+        "ResourceRecordSet": {
+                "Type": "A",
+                "Name": "bastion.dev.us-west-2.cloudurable.com.",
+                "TTL": 300,
+                "ResourceRecords": [{
+                    "Value": "55.222.33.66"
+                }]
+        }
+    }
+]
+}
+
+IP ADDRESS 55.222.33.66
+ECDSA key fingerprint is SHA256:DzyRqdhPPUlTf8ZPAH6XtGe0SRNthSoMXK4cZCpGGME.
+Are you sure you want to continue connecting (yes/no)? yes
+Warning: Permanently added '54.202.31.60' (ECDSA) to the list of known hosts.
+...
 ```
 
 Let's also startup the Cassandra Database Node which will be a seed server in the Cassandra Cluster.
@@ -664,8 +686,28 @@ Cassandra Database: Cassandra Cluster Node i-0602e8b4d75020438 is being created
 Cassandra Node i-0602e8b4d75020438 was tagged waiting for status ready
 ```
 
+### Logging into Bastion
+#### Using login-ec2-instance.sh
+```sh
+$ bin/login-ec2-instance.sh bastion.dev.us-west-2
+centos@ip-10-0-0-220 ~]$ 
+```
+
+The private IP address of the Cassandra instance is 10.0.1.10.
+To log into that server, we would first need to log into bastion (private IP 10-0-0-220)  as follows.
+
+#### Logging into Cassandra node from bastion
+```sh 
+centos@ip-10-0-0-220 ~]$ ssh -i ~/resources/server/certs/test_rsa ansible@10.0.1.138
+[ansible@ip-10-0-1-10 ~]$ 
+```
+
+Notice we are using the [`test_rsa` that we setup for ssh access from our first Ansible/Cassandra Tutorial](http://cloudurable.com/blog/ansible-cassandra-vagrant-devops/index.html).
 
 ### Running ansible commands via a bastion server
+```sh
+
+```
 
 
 
