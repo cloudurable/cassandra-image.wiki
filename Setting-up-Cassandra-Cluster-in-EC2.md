@@ -719,9 +719,29 @@ This trick of ssh bastion tunneling from the cmd line was described [Using SSH t
 
 #### ~/.ssh/config
 ```
+Host *.us-west-2.compute.amazonaws.com
+  ForwardAgent yes
+  IdentityFile ~/.ssh/test_rsa
+  User ansible
+
+Host bastion
+  Hostname bastion.dev.us-west-2.cloudurable.com
+  ForwardAgent yes
+  IdentityFile ~/.ssh/test_rsa
+  User ansible
+
+Host cassandra.node0
+  Hostname 10.0.1.10
+  ForwardAgent yes
+  IdentityFile ~/.ssh/test_rsa
+  ProxyCommand ssh bastion  -W  %h:%p
+  User ansible
+
 ```
 
-The above [ssh client config](https://linux.die.net/man/5/ssh_config) %r is for the remote user, the %h is for the hostname and the %p is port.
+First we create `Host bastion` alias that sets up access to `bastion.dev.us-west-2.cloudurable.com`, your 
+DNS name will vary. Then we use this `bastion` to tunnel ssh to the Cassandra instance using the `ProxyCommand`.
+This `ProxyCommand` of the [ssh client config](https://linux.die.net/man/5/ssh_config) runs the command `ssh `bastion -W host:port` and then talk to the standard in/out of that command as if the remote connection (specified by `-W`). The `%h` is for the hostname and the `%p` is port.
 
 
 ### Running ansible commands via a bastion server
@@ -744,5 +764,5 @@ https://10mi2.wordpress.com/2015/01/14/using-ssh-through-a-bastion-host-transpar
 * https://medium.com/@paulskarseth/ansible-bastion-host-proxycommand-e6946c945d30#.u9j1nowx2 by Paul Skarseth
 * http://blog.scottlowe.org/2015/11/21/using-ssh-bastion-host/
 * https://10mi2.wordpress.com/2015/01/14/using-ssh-through-a-bastion-host-transparently/
-
+* http://www.ipaddressguide.com/cidr
 
