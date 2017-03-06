@@ -605,5 +605,45 @@ export CASSANDRA_DNS_NAME="node0.${ENV}.${REGION}.cloudurable.com."
 
 Just like a war plan does not survive the first battle, variable names do not survive the first refactor to add a feature. 
 
+### Creating bastion server
+
+We updated the ***log into server bash script***, the ***associate DNS with IP bash scripts***, and the ***get IP address of ec2 instance bash scripts*** to take arguments and we renamed them to work with bastion EC2 instance and Cassandra Database instances. Then we created a new script called `bin/create-ec2-instance-bastion.sh` to use the new scripts and the appropriate environment variables. 
+
+Here is the create bastion script.
+
+#### create-ec2-instance-bastion.sh - bastion for ansible and ssh bridge
+```sh
+#!/bin/bash
+set -e
+
+source bin/ec2-env.sh
+
+instance_id=$(aws ec2 run-instances --image-id "$BASTION_AMI" --subnet-id  "$SUBNET_PUBLIC" \
+ --instance-type "$BASTION_NODE_SIZE" --iam-instance-profile "Name=$CASSANDRA_IAM_PROFILE" \
+ --associate-public-ip-address --security-group-ids "$BASTION_SECURITY_GROUP" \
+ --key-name "$KEY_PAIR_NAME" | jq --raw-output .Instances[].InstanceId)
+
+echo "bastion ${instance_id} is being created"
+
+aws ec2 wait instance-exists --instance-ids "$instance_id"
+
+aws ec2 create-tags --resources "${instance_id}" --tags Key=Name,Value="${BASTION_EC2_INSTANCE_NAME}" \
+Key=Role,Value="Bastion" Key=Env,Value="DEV"
+
+echo "${instance_id} was tagged waiting to login"
+
+aws ec2 wait instance-status-ok --instance-ids "$instance_id"
+
+
+bin/associate-route53-DNS-with-IP.sh ${BASTION_EC2_INSTANCE_NAME} ${BASTION_DNS_NAME}
+bin/login-ec2-instance.sh ${BASTION_EC2_INSTANCE_NAME}
+
+```
+
+If you followed along with the previous articles, the above will all make sense. Essentially, we are just launching and EC2 instance using the [AMI/image we created with packer from Packer/Ansible/Cassandra Tutorial](http://cloudurable.com/blog/aws-ansible-packer-ssh-for-devops/index.html). Then the script waits for the image to become active, then it associates the bastion DNS name with the IP of this image. 
+
+Note since we are launching the Cassandra node in a private subnet, we will not be able to log into it direct any longer. We will have to log into the bastion server first. 
+
+
 
 
