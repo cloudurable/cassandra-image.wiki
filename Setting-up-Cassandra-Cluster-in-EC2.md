@@ -349,7 +349,7 @@ We were using the default VPC, but now we want to use the VPC, subnet, etc. that
 Adding outputs to CloudFormation.
 
 #### cloud-formation/vpc.json - adding output variables
-```
+```javascript
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Description": "Setup VPC for Cassandra",
