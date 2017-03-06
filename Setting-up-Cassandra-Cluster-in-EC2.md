@@ -704,6 +704,26 @@ centos@ip-10-0-0-220 ~]$ ssh -i ~/resources/server/certs/test_rsa ansible@10.0.1
 
 Notice we are using the [`test_rsa` that we setup for ssh access from our first Ansible/Cassandra Tutorial](http://cloudurable.com/blog/ansible-cassandra-vagrant-devops/index.html).
 
+
+### Setup 
+
+Before we setup
+
+### Try to connect to Cassandra seed node via ssh bastion tunnel 
+```
+$ ssh -t bastion ssh -t -i /home/ansible/.ssh/test_rsa ansible@10.0.1.10
+```
+
+This trick of ssh bastion tunneling from the cmd line was described [Using SSH through a Bastion tunnel](https://10mi2.wordpress.com/2015/01/14/using-ssh-through-a-bastion-host-transparently/).
+
+
+#### ~/.ssh/config
+```
+```
+
+The above [ssh client config](https://linux.die.net/man/5/ssh_config) %r is for the remote user, the %h is for the hostname and the %p is port.
+
+
 ### Running ansible commands via a bastion server
 ```sh
 
@@ -712,14 +732,17 @@ Notice we are using the [`test_rsa` that we setup for ssh access from our first 
 
 
 http://blog.scottlowe.org/2015/12/24/running-ansible-through-ssh-bastion-host/
+http://blog.scottlowe.org/2015/11/21/using-ssh-bastion-host/
 https://medium.com/@paulskarseth/ansible-bastion-host-proxycommand-e6946c945d30#.u9j1nowx2
 https://alexbilbie.com/2014/07/using-ansible-with-a-bastion-host/
+https://10mi2.wordpress.com/2015/01/14/using-ssh-through-a-bastion-host-transparently/
 
 
 ### Resources
 * http://blog.scottlowe.org/2015/12/24/running-ansible-through-ssh-bastion-host/ on Scott's Weblog
 * https://alexbilbie.com/2014/07/using-ansible-with-a-bastion-host/ by Alex Bilbie
 * https://medium.com/@paulskarseth/ansible-bastion-host-proxycommand-e6946c945d30#.u9j1nowx2 by Paul Skarseth
-
+* http://blog.scottlowe.org/2015/11/21/using-ssh-bastion-host/
+* https://10mi2.wordpress.com/2015/01/14/using-ssh-through-a-bastion-host-transparently/
 
 
