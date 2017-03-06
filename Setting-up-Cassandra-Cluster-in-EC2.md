@@ -346,7 +346,7 @@ You might recall that our `ec2-env.sh` file specifies security groups id, subnet
 
 We were using the default VPC, but now we want to use the VPC, subnet, etc. that we just created. We could just look that up using the console but a better way would be to add [***Outputs*** to our VPC CloudFormation](http://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html) for our *Cassandra Cluster*. The *CloudFormation Outputs* section declares values that can be imported into other CloudFormation stacks or queried by the command line, or just displayed in the *AWS CloudFormation* console. 
 
-Adding outputs to CloudFormation.
+### Adding outputs to CloudFormation.
 
 #### cloud-formation/vpc.json - adding output variables
 ```javascript
@@ -381,6 +381,155 @@ Adding outputs to CloudFormation.
 ```
 
 
+### Setting up Bastion Security Group
+
+#### cloud-formation/vpc.json - Bastion Security Group for Ansible Mgmt of Cassandra Database Nodes
+```javascript
+    "securityGroupBastion": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Security group for bastion server.",
+        "VpcId": {
+          "Ref": "vpcMain"
+        },
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": "22",
+            "ToPort": "22",
+            "CidrIp": "0.0.0.0/0"
+          }
+        ],
+        "SecurityGroupEgress": [
+          {
+            "IpProtocol": "-1",
+            "CidrIp": "0.0.0.0/0"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "bastionSecurityGroup"
+          },
+          {
+            "Key": "cloudgen",
+            "Value": "cassandra-test"
+          }
+        ]
+      }
+    },
+```
+
+### Setting up Security Group for Cassandra Nodes
+
+asdf
+
+#### cloud-formation/vpc.json - Security group for Cassandra Database nodes in Cassandra Cluster
+```javascript
+    "securityGroupCassandraNodes": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Security group for Cassandra Database nodes in Cassandra Cluster",
+        "VpcId": {
+          "Ref": "vpcMain"
+        },
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "-1",
+            "CidrIp": "10.0.0.0/8"
+          }
+        ],
+        "SecurityGroupEgress": [
+          {
+            "IpProtocol": "-1",
+            "CidrIp": "0.0.0.0/0"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "cassandraSecurityGroup"
+          },
+          {
+            "Key": "cloudgen",
+            "Value": "cassandra-test"
+          }
+        ]
+      }
+    }
+```
+
+### Output new security groups as CloudFormation outputs. 
 
 
+#### cloud-formation/vpc.json - output new security groups
+```javascript
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Setup VPC for Cassandra Cluster for Cassandra Database",
+
+  "Outputs": {
+    "subnetPublicOut": {
+      "Description": "Subnet Public Id",
+      "Value": {
+        "Ref": "subnetPublic"
+      },
+      "Export": {
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-subnetPublic"
+        }
+      }
+    },
+    "subnetPrivateOut": {
+      "Description": "Subnet Private Id",
+      "Value": {
+        "Ref": "subnetPrivate"
+      },
+      "Export": {
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-subnetPrivate"
+        }
+      }
+    },
+    "securityGroupBastionOutput": {
+      "Description": "Security Group Bastion for managing Cassandra Cluster Nodes with Ansible",
+      "Value": {
+        "Ref": "securityGroupBastion"
+      },
+      "Export": {
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-securityGroupBastion"
+        }
+      }
+    },
+    "securityGroupCassandraNodesOutput": {
+      "Description": "Cassandra Database Node security group for Cassandra Cluster",
+      "Value": {
+        "Ref": "securityGroupCassandraNodes"
+      },
+      "Export": {
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-securityGroupCassandraNodes"
+        }
+      }
+    }
+  },
+```
+
+### Updating CloudFormation
+
+#### bin/update-vpc-cloudformation.sh
+```sh
+#!/usr/bin/env bash
+set -e
+
+source bin/ec2-env.sh
+
+aws --region ${REGION} s3 cp cloud-formation/vpc.json s3://$CLOUD_FORMER_BUCKET
+aws --region ${REGION} cloudformation update-stack --stack-name ${ENV}-vpc-cassandra \
+--template-url "https://s3-us-west-2.amazonaws.com/$CLOUD_FORMER_BUCKET/vpc.json" \
+
+```
+
+http://docs.aws.amazon.com/cli/latest/reference/cloudformation/update-stack.html
 
