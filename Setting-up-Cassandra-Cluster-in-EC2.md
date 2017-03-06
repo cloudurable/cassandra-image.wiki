@@ -23,7 +23,314 @@ Here is the CloudFormation template that we derived from the above process with 
 
 #### CloudFormation Template
 ```javascript
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Setup VPC for Cassandra",
+  "Resources": {
+    "vpcMain": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.0.0.0/16",
+        "InstanceTenancy": "default",
+        "EnableDnsSupport": "true",
+        "EnableDnsHostnames": "true",
+        "Tags": [
+          {
+            "Key": "cloudgen",
+            "Value": "cassandra-test"
+          },
+          {
+            "Key": "Name",
+            "Value": "CassandraTestCluster"
+          }
+        ]
+      }
+    },
+    "subnetPublic": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "CidrBlock": "10.0.0.0/24",
+        "AvailabilityZone": "us-west-2a",
+        "VpcId": {
+          "Ref": "vpcMain"
+        },
+        "Tags": [
+          {
+            "Key": "cloudgen",
+            "Value": "cassandra-test"
+          },
+          {
+            "Key": "Name",
+            "Value": "Public subnet"
+          }
+        ]
+      }
+    },
+    "subnetPrivate": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "CidrBlock": "10.0.1.0/24",
+        "AvailabilityZone": "us-west-2a",
+        "VpcId": {
+          "Ref": "vpcMain"
+        },
+        "Tags": [
+          {
+            "Key": "cloudgen",
+            "Value": "cassandra-test"
+          },
+          {
+            "Key": "Name",
+            "Value": "Private subnet"
+          }
+        ]
+      }
+    },
+    "internetGateway": {
+      "Type": "AWS::EC2::InternetGateway",
+      "Properties": {
+      }
+    },
+    "dhcpOptions": {
+      "Type": "AWS::EC2::DHCPOptions",
+      "Properties": {
+        "DomainName": "us-west-2.compute.internal",
+        "DomainNameServers": [
+          "AmazonProvidedDNS"
+        ]
+      }
+    },
+    "networkACL": {
+      "Type": "AWS::EC2::NetworkAcl",
+      "Properties": {
+        "VpcId": {
+          "Ref": "vpcMain"
+        },
+        "Tags": [
+          {
+            "Key": "cloudgen",
+            "Value": "cassandra-test"
+          },
+          {
+            "Key": "Name",
+            "Value": "CassandraTestNACL"
+          }
+        ]
+      }
+    },
+    "routeTableMain": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "vpcMain"
+        },
+        "Tags": [
+          {
+            "Key": "cloudgen",
+            "Value": "cassandra-test"
+          }
+        ]
+      }
+    },
+    "routeTablePublic": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "vpcMain"
+        },
+        "Tags": [
+          {
+            "Key": "cloudgen",
+            "Value": "cassandra-test"
+          }
+        ]
+      }
+    },
+    "eipForNatGateway": {
+      "Type": "AWS::EC2::EIP",
+      "Properties": {
+        "Domain": "vpc"
+      }
+    },
+    "natGateway": {
+      "Type": "AWS::EC2::NatGateway",
+      "Properties": {
+        "AllocationId": {
+          "Fn::GetAtt": [
+            "eipForNatGateway",
+            "AllocationId"
+          ]
+        },
+        "SubnetId": {
+          "Ref": "subnetPublic"
+        }
+      }
+    },
+    "securityGroupDefault": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "default VPC security group",
+        "VpcId": {
+          "Ref": "vpcMain"
+        },
+        "Tags": [
+          {
+            "Key": "cloudgen",
+            "Value": "cassandra-test"
+          },
+          {
+            "Key": "Name",
+            "Value": "CassandraTestSG"
+          }
+        ]
+      }
+    },
+    "aclEntryAllowAllEgress": {
+      "Type": "AWS::EC2::NetworkAclEntry",
+      "Properties": {
+        "CidrBlock": "0.0.0.0/0",
+        "Egress": "true",
+        "Protocol": "-1",
+        "RuleAction": "allow",
+        "RuleNumber": "100",
+        "NetworkAclId": {
+          "Ref": "networkACL"
+        }
+      }
+    },
+    "aclEntryAllowAllIngress": {
+      "Type": "AWS::EC2::NetworkAclEntry",
+      "Properties": {
+        "CidrBlock": "0.0.0.0/0",
+        "Protocol": "-1",
+        "RuleAction": "allow",
+        "RuleNumber": "100",
+        "NetworkAclId": {
+          "Ref": "networkACL"
+        }
+      }
+    },
+    "subnetAclAssociationPublic": {
+      "Type": "AWS::EC2::SubnetNetworkAclAssociation",
+      "Properties": {
+        "NetworkAclId": {
+          "Ref": "networkACL"
+        },
+        "SubnetId": {
+          "Ref": "subnetPublic"
+        }
+      }
+    },
+    "subnetAclAssociationPrivate": {
+      "Type": "AWS::EC2::SubnetNetworkAclAssociation",
+      "Properties": {
+        "NetworkAclId": {
+          "Ref": "networkACL"
+        },
+        "SubnetId": {
+          "Ref": "subnetPrivate"
+        }
+      }
+    },
+    "vpcGatewayAttachment": {
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+      "Properties": {
+        "VpcId": {
+          "Ref": "vpcMain"
+        },
+        "InternetGatewayId": {
+          "Ref": "internetGateway"
+        }
+      }
+    },
+    "subnetRouteTableAssociationPublic": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "routeTablePublic"
+        },
+        "SubnetId": {
+          "Ref": "subnetPublic"
+        }
+      }
+    },
+    "routeNatGateway": {
+      "Type": "AWS::EC2::Route",
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "NatGatewayId": {
+          "Ref": "natGateway"
+        },
+        "RouteTableId": {
+          "Ref": "routeTableMain"
+        }
+      }
+    },
+    "routeInternetGateway": {
+      "Type": "AWS::EC2::Route",
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "RouteTableId": {
+          "Ref": "routeTablePublic"
+        },
+        "GatewayId": {
+          "Ref": "internetGateway"
+        }
+      },
+      "DependsOn": "vpcGatewayAttachment"
+    },
+    "vpcDHCPOptionsAssociation": {
+      "Type": "AWS::EC2::VPCDHCPOptionsAssociation",
+      "Properties": {
+        "VpcId": {
+          "Ref": "vpcMain"
+        },
+        "DhcpOptionsId": {
+          "Ref": "dhcpOptions"
+        }
+      }
+    },
+    "securityGroupIngressDefault": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "GroupId": {
+          "Ref": "securityGroupDefault"
+        },
+        "IpProtocol": "-1",
+        "SourceSecurityGroupId": {
+          "Ref": "securityGroupDefault"
+        }
+      }
+    },
+    "securityGroupEgressDefault": {
+      "Type": "AWS::EC2::SecurityGroupEgress",
+      "Properties": {
+        "GroupId": {
+          "Ref": "securityGroupDefault"
+        },
+        "IpProtocol": "-1",
+        "CidrIp": "0.0.0.0/0"
+      }
+    }
+  }
+}
+```
+
+We use the [AWS CloudFormation CommandLine](http://docs.aws.amazon.com/cli/latest/reference/cloudformation/index.html#cli-aws-cloudformation) to create the VPC, subnets, Network ACL, etc. for our ***Cassandra Cluster***.
+ 
+#### Using aws cloudformation command line to create VPC for Cassandra Cluster
+```
+#!/usr/bin/env bash
+set -e
+
+source bin/ec2-env.sh
+
+aws --region ${REGION} s3 cp cloud-formation/vpc.json s3://$CLOUD_FORMER_BUCKET
+aws --region ${REGION} cloudformation create-stack --stack-name ${ENV}-vpc-cassandra \
+--template-url "https://s3-us-west-2.amazonaws.com/$CLOUD_FORMER_BUCKET/vpc.json" \
 
 ```
- 
+
+
+
 
