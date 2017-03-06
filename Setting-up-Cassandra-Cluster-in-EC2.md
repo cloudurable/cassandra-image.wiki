@@ -645,5 +645,39 @@ If you followed along with the previous articles, the above will all make sense.
 Note since we are launching the Cassandra node in a private subnet, we will not be able to log into it direct any longer. We will have to log into the bastion server first. 
 
 
+Now let's run this script.
+
+#### Running bin/create-ec2-instance-bastion.sh - to create ansible bastion AWS ec2 instance
+```sh
+$ bin/create-ec2-instance-bastion.sh
+bastion i-069819c22bbd379ab is being created
+i-069819c22bbd379ab was tagged waiting to login
+
+```
+
+Let's also startup the Cassandra Database Node which will be a seed server in the Cassandra Cluster.
+
+#### Run bin/create-ec2-instance-cassandra.sh - Create Cassandra instance
+```sh
+ $ bin/create-ec2-instance-cassandra.sh 
+Cassandra Database: Cassandra Cluster Node i-0602e8b4d75020438 is being created
+Cassandra Node i-0602e8b4d75020438 was tagged waiting for status ready
+```
+
+
+### Running ansible commands via a bastion server
+
+
+
+http://blog.scottlowe.org/2015/12/24/running-ansible-through-ssh-bastion-host/
+https://medium.com/@paulskarseth/ansible-bastion-host-proxycommand-e6946c945d30#.u9j1nowx2
+https://alexbilbie.com/2014/07/using-ansible-with-a-bastion-host/
+
+
+### Resources
+* http://blog.scottlowe.org/2015/12/24/running-ansible-through-ssh-bastion-host/ on Scott's Weblog
+* https://alexbilbie.com/2014/07/using-ansible-with-a-bastion-host/ by Alex Bilbie
+* https://medium.com/@paulskarseth/ansible-bastion-host-proxycommand-e6946c945d30#.u9j1nowx2 by Paul Skarseth
+
 
 
