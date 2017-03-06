@@ -790,6 +790,21 @@ If we use the `-F` parameter as an `ssh_args` in `ansible.cfg/ssh_connection` th
 ### Running ansible commands via a bastion server
 ```sh
 
+$ ansible cassandra.node0 -m ping 
+
+cassandra.node0 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+
+$ ansible bastion -m ping 
+
+bastion | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+
+
 ```
 
 
