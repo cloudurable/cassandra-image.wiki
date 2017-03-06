@@ -344,7 +344,43 @@ export CLOUD_FORMER_BUCKET=cloudurable-cloudformer-templates
 
 You might recall that our `ec2-env.sh` file specifies security groups id, subnets id, IAM profile name, etc. 
 
-We were using the default VPC, but now we want to use the VPC, subnet, etc. that we just created. 
+We were using the default VPC, but now we want to use the VPC, subnet, etc. that we just created. We could just look that up using the console but a better way would be to add [***Outputs*** to our VPC CloudFormation](http://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html) for our *Cassandra Cluster*. The *CloudFormation Outputs* section declares values that can be imported into other CloudFormation stacks or queried by the command line, or just displayed in the *AWS CloudFormation* console. 
+
+Adding outputs to CloudFormation.
+
+#### cloud-formation/vpc.json - adding output variables
+```
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Setup VPC for Cassandra",
+  "Outputs": {
+      "subnetPublicOut": {
+        "Description": "Subnet Public Id",
+        "Value": {
+          "Ref": "subnetPublic"
+        },
+        "Export": {
+          "Name": {
+            "Fn::Sub": "${AWS::StackName}-subnetPublic"
+          }
+        }
+      },
+      "subnetPrivateOut": {
+        "Description": "Subnet Private Id",
+        "Value": {
+          "Ref": "subnetPrivate"
+        },
+        "Export": {
+          "Name": {
+            "Fn::Sub": "${AWS::StackName}-subnetPrivate"
+          }
+        }
+      }
+  },
+...
+```
+
+
 
 
 
