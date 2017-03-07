@@ -13,3 +13,12 @@ Cloudurable provides:
 * [Cassandra Course](http://cloudurable.com/cassandra-course/index.html)
 * [Cassandra Consulting: Quick Start](http://cloudurable.com/service-quick-start-mentoring-cassandra-or-kafka-aws-ec2/index.html)
 * [Cassandra Consulting: Architecture Analysis](http://cloudurable.com/service-architecture-analysis-cassandra-or-kafka-aws-ec2/index.html)
+
+
+#### Cassandra Cluster/DevOps/DBA tutorial
+* [Cassandra Cluster Tutorial 1 - Vagrant Cassandra Cluster, DevOps testing](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-1:-Setting-up-a-Cassandra-cluster-with-cassandra-image-and-cassandra-cloud-project-with-Vagrant)
+* [Cassandra Cluster Tutorial 2 - SSL Security for Cassandra Cluster](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-2:-Setting-up-client-and-cluster-SSL-transport-in-Cassandra)
+* [Cassandra Cluster Tutorial 3 - Ansible, DevOps, SSH config for Cassandra Cluster](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-3:-Setting-up-Ansible-for-our-Cassandra-Cluster)
+* [Cassandra Cluster Tutorial 4 - AWS, Packer, DevOps Ansible, SSH config for Cassandra Cluster](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-4:-Using-Packer-and-Ansible-to-create-and-manage-EC2-Cassandra-instances-in-AWS)
+* [Cassandra Cluster Tutorial 5 - AWS, VPC, Subnets, NACL, CloudFormation, DevOps Ansible Playbook for Cassandra Cluster](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-5:-Setting-up-Cassandra-Cluster-in-EC2-Part-1)
+* [Cassandra Cluster Tutorial 6 - AWS, multi-AZ, EC2Snitch, ](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-6:-Setting-up-Cassandra-Cluster-in-EC2-Part-2)
