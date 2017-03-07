@@ -1,3 +1,4 @@
+#### Status: Very rough draft. Examples / code is complete. 
 
 ### Creating a simple VPC with 1 private subnet and 1 public subnet for our ***Cassandra Cluster***
 
