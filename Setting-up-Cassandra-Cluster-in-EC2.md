@@ -912,6 +912,24 @@ Cluster Information:
 
 ```
 
+### Up next
+In the next article we will use `Ec2Snitch` and setup a second subnet and availability zone. 
+
+### Bonus lap
+We are using the OpenJDK and Cassandra gives warning messages not to. Let's use Ansible to fix that.
+We will use a [ansible playbook for installing jdk-8 on CentOS](https://gist.github.com/andershedstrom/7c7d0bb5b9450c54a907).
+
+#### inventory.ini - add new Cassandra node to file
+```
+[cassandra-nodes]
+cassandra.node0
+10.0.1.11
+
+...
+```
+
+
+
 ### Resources
 * http://blog.scottlowe.org/2015/12/24/running-ansible-through-ssh-bastion-host/ on Scott's Weblog
 * https://alexbilbie.com/2014/07/using-ansible-with-a-bastion-host/ by Alex Bilbie
