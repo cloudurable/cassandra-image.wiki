@@ -928,7 +928,12 @@ cassandra.node0
 ...
 ```
 
+While doing bonus lap, I noticed I can't use NAT to do any wgets.
 
+#### Can't get out... No Route.
+```
+curl http://www.google.com
+```
 
 ### Resources
 * http://blog.scottlowe.org/2015/12/24/running-ansible-through-ssh-bastion-host/ on Scott's Weblog
