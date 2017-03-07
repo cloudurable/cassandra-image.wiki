@@ -1,4 +1,4 @@
-
+#### Status extreme rough draft, mostly just notes at this point. 
 ### Scope
 Multi AZs, EC2Snitch
 
