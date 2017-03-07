@@ -134,7 +134,7 @@ aws --region ${REGION} cloudformation create-stack --stack-name ${ENV}-vpc-cassa
 
 ```
 
-### Run run-vpc-cloudformation.sh to recreate the VPC
+#### Run run-vpc-cloudformation.sh to recreate the VPC
 ```sh
 bin/run-vpc-cloudformation.sh 
 upload: cloud-formation/vpc.json to s3://cloudurable-cloudformer-templates/vpc.json
@@ -143,4 +143,64 @@ upload: cloud-formation/vpc.json to s3://cloudurable-cloudformer-templates/vpc.j
 }
 
 ```
+
+#### get output variable and edit `bin/ec2-env.sh` to match.
+```sh
+$ aws cloudformation describe-stacks --stack-name dev-vpc-cassandra | jq .Stacks[].Outputs[]
+{
+  "Description": "Subnet Private Id",
+  "OutputKey": "subnetPrivate1Out",
+  "OutputValue": "subnet-7bf75abc"
+}
+{
+  "Description": "Subnet Private Id",
+  "OutputKey": "subnetPrivate2Out",
+  "OutputValue": "subnet-e2e56abc"
+}
+{
+  "Description": "Subnet Public Id",
+  "OutputKey": "subnetPublicOut",
+  "OutputValue": "subnet-7af75abc"
+}
+{
+  "Description": "Cassandra Database Node security group for Cassandra Cluster",
+  "OutputKey": "securityGroupCassandraNodesOut",
+  "OutputValue": "sg-48ffdabc"
+}
+{
+  "Description": "Security Group Bastion for managing Cassandra Cluster Nodes with Ansible",
+  "OutputKey": "securityGroupBastionOut",
+  "OutputValue": "sg-4affdabc"
+}
+```
+
+Modify env to match. 
+
+#### bin/ec2-env.sh - Modify subnets and security groups to match
+```
+#!/bin/bash
+set -e
+
+
+export REGION=us-west-2
+export ENV=dev
+export KEY_PAIR_NAME="cloudurable-$REGION"
+export PEM_FILE="${HOME}/.ssh/${KEY_PAIR_NAME}.pem"
+export SUBNET_PUBLIC=subnet-7af75533
+export SUBNET_PRIVATE1=subnet-7bf75532
+export SUBNET_PRIVATE1=subnet-e2e56d85
+export CLOUD_FORMER_S3_BUCKET=cloudurable-cloudformer-templates
+
+export BASTION_NODE_SIZE=t2.small
+export BASTION_SECURITY_GROUP=sg-4affd632
+export BASTION_AMI=ami-6db3310d
+export BASTION_EC2_INSTANCE_NAME="bastion.${ENV}.${REGION}"
+export BASTION_DNS_NAME="bastion.${ENV}.${REGION}.cloudurable.com."
+
+export CASSANDRA_NODE_SIZE=m4.large
+export CASSANDRA_AMI=ami-6db3310d
+export CASSANDRA_SECURITY_GROUP=sg-48ffd630
+...
+```
+
 
