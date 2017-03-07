@@ -932,7 +932,31 @@ While doing bonus lap, I noticed I can't use NAT to do any wgets.
 
 #### Can't get out... No Route.
 ```
-curl http://www.google.com
+$ curl http://www.google.com
+... hangs
+
+[ansible@ip-10-0-1-10 opt]$ sudo wget -O /opt/jdk-8u121-linux-x64.tar.gz  --no-check-certificate --no-cookies --header 'Cookie: oraclelicense=accept-securebackup-cookie'   http://download.oracle.com/otn/java/jdk/8u121-b13/jdk-8u121-linux-x64.tar.gz
+--2017-03-07 00:49:43--  http://download.oracle.com/otn/java/jdk/8u121-b13/jdk-8u121-linux-x64.tar.gz
+Resolving download.oracle.com (download.oracle.com)... 104.80.89.58, 104.80.89.16
+Connecting to download.oracle.com (download.oracle.com)|104.80.89.58|:80... ^C[ansible@ip-10-0-1-10 opt]$ sudo wget -O /opt/jdk-8u121-linux-x64.tar.gz  --no-check-certificate --no-cookies --header 'Cookie: oraclelicense=accept-securebackup-cookie'   http://download.oracle.com/otn/java/jdk/8u121
+[ansible@ip-10-0-1-10 opt]$ 
+[ansible@ip-10-0-1-10 opt]$ sudo su
+[root@ip-10-0-1-10 opt]# exit
+exit
+[ansible@ip-10-0-1-10 opt]$ sudo su
+[root@ip-10-0-1-10 opt]# wget -O /opt/jdk-8u121-linux-x64.tar.gz  --no-check-certificate --no-cookies --header 'Cookie: oraclelicense=accept-securebackup-cookie'   http://download.oracle.com/otn/java/jdk/8u121-b13/jdk-8u121-linux-x64.tar.gz
+--2017-03-07 00:50:33--  http://download.oracle.com/otn/java/jdk/8u121-b13/jdk-8u121-linux-x64.tar.gz
+Resolving download.oracle.com (download.oracle.com)... 104.80.89.16, 104.80.89.58
+Connecting to download.oracle.com (download.oracle.com)|104.80.89.16|:80... ^C
+[root@ip-10-0-1-10 opt]# 
+[root@ip-10-0-1-10 opt]# 
+[root@ip-10-0-1-10 opt]# wget -O /opt/jdk-8u121-linux-x64.tar.gz  --no-check-certificate --no-cookies --header 'Cookie: oraclelicense=accept-securebackup-cookie'   http://download.oracle.com/otn/java/jdk/8u121-b13/jdk-8u121-linux-x64.tar.gz
+--2017-03-07 00:52:51--  http://download.oracle.com/otn/java/jdk/8u121-b13/jdk-8u121-linux-x64.tar.gz
+Resolving download.oracle.com (download.oracle.com)... 104.80.89.16, 104.80.89.58
+Connecting to download.oracle.com (download.oracle.com)|104.80.89.16|:80... ^C
+[root@ip-10-0-1-10 opt]# curl -L -b "oraclelicense=a"   http://download.oracle.com/otn/java/jdk/8u121-b13/jdk-8u121-linux-x64.tar.gz -o /tmp/jdk-8u121-linux-x64.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+
 ```
 
 ### Resources
