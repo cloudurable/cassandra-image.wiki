@@ -21,4 +21,4 @@ Cloudurable provides:
 * [Cassandra Cluster Tutorial 3 - Ansible, DevOps, SSH config for Cassandra Cluster](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-3:-Setting-up-Ansible-for-our-Cassandra-Cluster)
 * [Cassandra Cluster Tutorial 4 - AWS, Packer, DevOps Ansible, SSH config for Cassandra Cluster](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-4:-Using-Packer-and-Ansible-to-create-and-manage-EC2-Cassandra-instances-in-AWS)
 * [Cassandra Cluster Tutorial 5 - AWS, VPC, Subnets, NACL, CloudFormation, DevOps Ansible Playbook for Cassandra Cluster](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-5:-Setting-up-Cassandra-Cluster-in-EC2-Part-1)
-* [Cassandra Cluster Tutorial 6 - AWS, multi-AZ, EC2Snitch, ](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-6:-Setting-up-Cassandra-Cluster-in-EC2-Part-2)
+* [Cassandra Cluster Tutorial 6 - AWS, multi-AZ, EC2Snitch, ](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-6:-Setting-up-Cassandra-Cluster-in-EC2-Part-2-Multi-AZs-with-Ec2Snitch)
