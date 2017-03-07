@@ -99,4 +99,5 @@ upload: cloud-formation/vpc.json to s3://cloudurable-cloudformer-templates/vpc.j
 ```
 
 ### Update failed
-The update failed because we renamed `subnetPrivate` to `subnetPrivate1`. And then there was a conflict with the CIDR addresses. We went into the AWS CloudFormation GUI and deleted the stack manually. 
+The update failed because we renamed `subnetPrivate` to `subnetPrivate1`. And then there was a conflict with the CIDR addresses. We went into the AWS CloudFormation GUI and deleted the stack manually. The moral of that story is if you plan to have multiple subnets (future subnets), then get the naming down correctly so you can update (faster) instead of delete and re-create the stack (much longer). 
+
