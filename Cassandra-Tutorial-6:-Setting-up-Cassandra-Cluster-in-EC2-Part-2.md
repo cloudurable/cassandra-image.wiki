@@ -323,7 +323,7 @@ Lastly we launch the third server.
 
 #### Create Cassandra Node in AWS AZ B which joins via the Cassandra Seed
 ```
- bin/create-ec2-instance-cassandra.sh 10.0.2.10 b 
+$ bin/create-ec2-instance-cassandra.sh 10.0.2.10 b 
 Cassandra Database: Cassandra Cluster Node i-0d00c98e0a2c2babc is being created
 Cassandra Node i-0d00c98e0a2c2babc was tagged waiting for status ready
 
@@ -462,5 +462,50 @@ cassandra.node0            : ok=1    changed=1    unreachable=0    failed=0
 
 It can reach all nodes. 
 
-#### Using EC2Snith
+#### Using EC2Snitch
+
+The `cassandra-cloud` utility which we used in the last tutorial. Has an option called `-snitch`. The `snitch` options allows you to describe the Cassandra snitch type, examples, GossipingPropertyFileSnitch, PropertyFileSnitch, Ec2Snitch, etc. The `cassandra-cloud` utility  defaults to "SimpleSnitch". If we instead specify `Ec2Snitch`, Cassandra will recognize AWS AZs as Cassandra racks. TODO MORE EXPLANATION HERE.
+
+#### resources/user-data/cassandra - modify user-data for EC2 instances
+```sh
+#!/bin/bash
+set -e
+
+export BIND_IP=`curl http://169.254.169.254/latest/meta-data/local-ipv4`
+
+/opt/cloudurable/bin/cassandra-cloud -cluster-name test \
+                -client-address  ${BIND_IP} \
+                -cluster-address  ${BIND_IP} \
+                -cluster-seeds 10.0.1.10,10.0.2.10 \
+                -snitch Ec2Snitch
+
+
+/bin/systemctl restart  cassandra
+
+
+```
+
+Notice we are now passing the Ec2Snitch as the snitch and we also added 10.0.2.10 as a seed server. 
+
+
+Now let's start four servers. 
+
+#### bin/create-ec2-entire-cassandra-cluster-instancs.sh
+```sh
+
+# Create Cassandra seed nodes in AWS AZ a and AWS AZ b.
+bin/create-ec2-instance-cassandra.sh 10.0.1.10 a
+bin/create-ec2-instance-cassandra.sh 10.0.2.10 b
+
+
+# Create two more Cassandra database servers in AZ a and b.
+bin/create-ec2-instance-cassandra.sh 10.0.1.11 a
+bin/create-ec2-instance-cassandra.sh 10.0.2.11 b
+
+
+```
+
+We are creating two seed servers (10.0.1.10, and 10.0.2.10) in two different AZs. 
+Try to use at least three AZs for real prod applications with at least three servers per AZ. 
+Try to have 1 seed node per AZ so an outage will not prevent you adding nodes to your Cassandra Cluster. 
 
