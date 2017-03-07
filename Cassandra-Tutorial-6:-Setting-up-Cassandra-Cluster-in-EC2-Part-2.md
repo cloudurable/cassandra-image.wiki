@@ -296,15 +296,15 @@ Warning: Permanently added '55.222.233.79' (ECDSA) to the list of known hosts.
 #### Create Cassandra Node which is a Cassandra seed
 ```sh
 bin/create-ec2-instance-cassandra.sh 
-Cassandra Database: Cassandra Cluster Node i-0a351a03c58245417 is being created
-Cassandra Node i-0a351a03c58245417 was tagged waiting for status ready
+Cassandra Database: Cassandra Cluster Node i-0b351a03c58245abc is being created
+Cassandra Node i-0b351a03c58245abc was tagged waiting for status ready
 ```
 
 #### Create Cassandra Node in AZ A which is a Cassandra seed
 ```sh
 bin/create-ec2-instance-cassandra.sh 
-Cassandra Database: Cassandra Cluster Node i-0a351a03c58245417 is being created
-Cassandra Node i-0a351a03c58245417 was tagged waiting for status ready
+Cassandra Database: Cassandra Cluster Node i-0b351a03c58245abc is being created
+Cassandra Node i-0b351a03c58245abc was tagged waiting for status ready
 ```
 
 Notice we pass no arguments which means it will be in default AZ `A`, and will use default IP address `10.0.1.10`.
@@ -312,8 +312,8 @@ Notice we pass no arguments which means it will be in default AZ `A`, and will u
 #### Create Cassandra Node in AWS AZ A which joins via the Cassandra Seed
 ```sh
 bin/create-ec2-instance-cassandra.sh 10.0.1.11
-Cassandra Database: Cassandra Cluster Node i-0b293603230169b05 is being created
-Cassandra Node i-0b293603230169b05 was tagged waiting for status ready
+Cassandra Database: Cassandra Cluster Node i-0d293603230169abc is being created
+Cassandra Node i-0d293603230169abc was tagged waiting for status ready
 ```
 
 
@@ -324,10 +324,13 @@ Lastly we launch the third server.
 #### Create Cassandra Node in AWS AZ B which joins via the Cassandra Seed
 ```
  bin/create-ec2-instance-cassandra.sh 10.0.2.10 b 
-Cassandra Database: Cassandra Cluster Node i-0c00c98e0a2c2b474 is being created
-Cassandra Node i-0c00c98e0a2c2b474 was tagged waiting for status ready
+Cassandra Database: Cassandra Cluster Node i-0d00c98e0a2c2babc is being created
+Cassandra Node i-0d00c98e0a2c2babc was tagged waiting for status ready
 
 ```
 
 Notice we pass two arguments which means it is in AZ `B`, and uses IP address `10.0.2.10`.
+
+Let's verify that that this is the case. 
+
 
