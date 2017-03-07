@@ -509,3 +509,76 @@ We are creating two seed servers (10.0.1.10, and 10.0.2.10) in two different AZs
 Try to use at least three AZs for real prod applications with at least three servers per AZ. 
 Try to have 1 seed node per AZ so an outage will not prevent you adding nodes to your Cassandra Cluster. 
 
+### Verify the cassandra cluser server is up with ansible ad hoc
+```
+$ ansible cassandra.node0 -a "/opt/cassandra/bin/nodetool status"
+cassandra.node0 | SUCCESS | rc=0 >>
+Datacenter: us-west-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  10.0.1.10  88.08 KiB  32           45.9%             d4a0d593-9dac-40c8-8d0d-9146a923e9fe  2a
+UN  10.0.2.10  107.21 KiB 32           50.1%             c8f0d0e8-b4de-44ce-b9a2-b8ecc1781484  2b
+UN  10.0.2.11  95.09 KiB  32           43.7%             c3dabbfd-b53d-48cc-a408-6cb931935535  2b
+UN  10.0.1.11  81.01 KiB  32           60.3%             2c4638f6-4d1c-4c1c-82d1-df1efce116e0  2a
+```
+
+The above runs the `/opt/cassandra/bin/nodetool status` on the Cassandra seed node for AZ A (`us-west-2`).
+Notice that the AWS region (us-west-2) becomes a Cassandra Datacenter. Also notice that there are two racks
+corresponding to the two AZs that we launched our Cassandra nodes into, namely, `2a`, and `2b`, which correspond
+to AWS AZs `us-west-2a` and `us-west-2b`. The `Ec2Snitch` maps the *Cassandra Datacenters* to AWS regions and *Cassandra Racks* to AWS AZs.
+
+Just to be sure, let's add `10.0.2.11` to the `inventory.ini` under `cassandra-nodes` and run the status check 
+on all of the servers using ansible. 
+
+#### Use ansible to run "nodetool status" on all Cassandra Database nodes
+```sh
+10.0.1.11 | SUCCESS | rc=0 >>
+Datacenter: us-west-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  10.0.1.10  88.08 KiB  32           45.9%             d4a0d593-9dac-40c8-8d0d-9146a923e9fe  2a
+UN  10.0.2.10  107.21 KiB 32           50.1%             c8f0d0e8-b4de-44ce-b9a2-b8ecc1781484  2b
+UN  10.0.2.11  95.09 KiB  32           43.7%             c3dabbfd-b53d-48cc-a408-6cb931935535  2b
+UN  10.0.1.11  81.01 KiB  32           60.3%             2c4638f6-4d1c-4c1c-82d1-df1efce116e0  2a
+
+10.0.2.10 | SUCCESS | rc=0 >>
+Datacenter: us-west-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  10.0.1.10  88.08 KiB  32           45.9%             d4a0d593-9dac-40c8-8d0d-9146a923e9fe  2a
+UN  10.0.2.10  107.21 KiB 32           50.1%             c8f0d0e8-b4de-44ce-b9a2-b8ecc1781484  2b
+UN  10.0.2.11  95.09 KiB  32           43.7%             c3dabbfd-b53d-48cc-a408-6cb931935535  2b
+UN  10.0.1.11  81.01 KiB  32           60.3%             2c4638f6-4d1c-4c1c-82d1-df1efce116e0  2a
+
+cassandra.node0 | SUCCESS | rc=0 >>
+Datacenter: us-west-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  10.0.1.10  88.08 KiB  32           45.9%             d4a0d593-9dac-40c8-8d0d-9146a923e9fe  2a
+UN  10.0.2.10  107.21 KiB 32           50.1%             c8f0d0e8-b4de-44ce-b9a2-b8ecc1781484  2b
+UN  10.0.2.11  95.09 KiB  32           43.7%             c3dabbfd-b53d-48cc-a408-6cb931935535  2b
+UN  10.0.1.11  81.01 KiB  32           60.3%             2c4638f6-4d1c-4c1c-82d1-df1efce116e0  2a
+
+10.0.2.11 | SUCCESS | rc=0 >>
+Datacenter: us-west-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  10.0.1.10  88.08 KiB  32           45.9%             d4a0d593-9dac-40c8-8d0d-9146a923e9fe  2a
+UN  10.0.2.10  107.21 KiB 32           50.1%             c8f0d0e8-b4de-44ce-b9a2-b8ecc1781484  2b
+UN  10.0.2.11  95.09 KiB  32           43.7%             c3dabbfd-b53d-48cc-a408-6cb931935535  2b
+UN  10.0.1.11  81.01 KiB  32           60.3%             2c4638f6-4d1c-4c1c-82d1-df1efce116e0  2a
+```
+
+Looks like they all agree on status of the *Cassandra Cluster*. We can see that each *Cassandra Database* node is up and in the normal state. 
+
+ 
