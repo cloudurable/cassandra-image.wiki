@@ -186,21 +186,23 @@ export REGION=us-west-2
 export ENV=dev
 export KEY_PAIR_NAME="cloudurable-$REGION"
 export PEM_FILE="${HOME}/.ssh/${KEY_PAIR_NAME}.pem"
-export SUBNET_PUBLIC=subnet-7af75533
-export SUBNET_PRIVATE1=subnet-7bf75532
-export SUBNET_PRIVATE1=subnet-e2e56d85
+export SUBNET_PUBLIC=subnet-7af75abc
+export SUBNET_PRIVATE1=subnet-7bf75abc
+export SUBNET_PRIVATE1=subnet-e2e56abc
 export CLOUD_FORMER_S3_BUCKET=cloudurable-cloudformer-templates
 
 export BASTION_NODE_SIZE=t2.small
-export BASTION_SECURITY_GROUP=sg-4affd632
-export BASTION_AMI=ami-6db3310d
+export BASTION_SECURITY_GROUP=sg-4affdabc
+export BASTION_AMI=ami-6db33abc
 export BASTION_EC2_INSTANCE_NAME="bastion.${ENV}.${REGION}"
 export BASTION_DNS_NAME="bastion.${ENV}.${REGION}.cloudurable.com."
 
 export CASSANDRA_NODE_SIZE=m4.large
-export CASSANDRA_AMI=ami-6db3310d
-export CASSANDRA_SECURITY_GROUP=sg-48ffd630
+export CASSANDRA_AMI=ami-6db33abc
+export CASSANDRA_SECURITY_GROUP=sg-48ffdabc
 ...
 ```
+
+
 
 
