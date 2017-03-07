@@ -881,6 +881,36 @@ Cassandra Database: Cassandra Cluster Node i-0e9939e9f62ae33d4 is being created
 Cassandra Node i-0e9939e9f62ae33d4 was tagged waiting for status ready
 ```
 
+Now we need to make sure it is working. We can do this by ssh-ing into `cassandra.node0` and 
+checking the status and describing the cassandra cluster with `nodetool`. 
+
+#### Check *Cassandra node* status with nodetool
+```sh
+$ /opt/cassandra/bin/nodetool status
+Datacenter: datacenter1
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  10.0.1.10  132.06 KiB  32           100.0%            95794596-7dbe-4ec9-8c35-f4f49a5bb999  rack1
+UN  10.0.1.11   94.97 KiB  32           100.0%            eb35bb65-c582-4fa9-9069-fd5222830c99  rack1
+```
+
+Notice that both `10.0.1.10` (the seed server), and `10.0.1.11` are seen.
+We will setup a seed server per availability zone. 
+
+#### Check *Cassandra node* status with nodetool
+```sh
+[ansible@ip-10-0-1-10 ~]$ /opt/cassandra/bin/nodetool describecluster
+Cluster Information:
+        Name: test
+        Snitch: org.apache.cassandra.locator.DynamicEndpointSnitch
+        Partitioner: org.apache.cassandra.dht.Murmur3Partitioner
+        Schema versions:
+                86afa796-d883-3932-aa73-6b017cef0d19: [10.0.1.10, 10.0.1.11]
+
+
+```
 
 ### Resources
 * http://blog.scottlowe.org/2015/12/24/running-ansible-through-ssh-bastion-host/ on Scott's Weblog
