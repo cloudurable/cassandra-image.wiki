@@ -333,4 +333,134 @@ Notice we pass two arguments which means it is in AZ `B`, and uses IP address `1
 
 Let's verify that that this is the case. 
 
+#### Verify that Cassandra nodes see each other and form a Cassandra Cluster
+```
+$ ssh cassandra.node0
+[ansible@ip-10-0-1-10 ~]$ /opt/cassandra/bin/nodetool status
+Datacenter: datacenter1
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  10.0.2.10  163.11 KiB  32           73.5%             a6a07305-7099-4693-ac36-65afcfaa13d6  rack1
+UN  10.0.1.10  104.41 KiB  32           69.1%             c1ba5f75-3cf2-4ee2-a580-2d311a4b0275  rack1
+UN  10.0.1.11  75.87 KiB  32           57.4%             60af9ad7-27b0-4cd7-a846-d0958a0a2dc4  rack1
+
+```
+
+Do you see a problem? They are all on `rack1`. AZs correspond to racks. 
+
+### Checking with ansible
+
+#### inventory.ini - add 10.0.2.10 to inventory list
+```
+[cassandra-nodes]
+cassandra.node0
+10.0.1.11
+10.0.2.10
+
+```
+
+#### running ansible playbook
+```
+$ ansible-playbook playbooks/describe-cluster.yml --verbose
+Using /Users/jean/github/cassandra-image/ansible.cfg as config file
+
+PLAY [cassandra-nodes] *********************************************************
+
+TASK [Run NodeTool Describe Cluster command] ***********************************
+changed: [10.0.1.11] => {"changed": true, "cmd": ["/opt/cassandra/bin/nodetool", "describecluster"],
+...
+ [10.0.1.10, 10.0.2.10, 10.0.1.11]", 
+
+...{"changed": true, "cmd": ["/opt/cassandra/bin/nodetool", "describecluster"], ...
+ [10.0.2.10, 10.0.1.10, 10.0.1.11]", ...
+fatal: [10.0.2.10]: UNREACHABLE! => {"changed": false, "msg": "Failed to connect to the host via ssh.", "unreachable": true}
+        to retry, use: --limit @playbooks/describe-cluster.retry
+
+PLAY RECAP *********************************************************************
+10.0.1.11                  : ok=1    changed=1    unreachable=0    failed=0   
+10.0.2.10                  : ok=0    changed=0    unreachable=1    failed=0   
+cassandra.node0            : ok=1    changed=1    unreachable=0    failed=0
+```
+
+Ok. The clusters look setup but we can't seem to ssh into 10.0.2.10.
+
+#### testing ssh
+```
+$ ssh 10.0.1.11 
+Last login: Tue Mar  7 22:13:15 2017 from ip-10-0-0-62.us-west-2.compute.internal
+[ansible@ip-10-0-1-11 ~]$ exit
+logout
+Shared connection to 10.0.1.11 closed.
+
+$ ssh 10.0.2.10 
+ssh: connect to host 10.0.2.10 port 22: Operation timed out
+```
+Ok so we can log into `10.0.1.11` but not `10.0.2.0`. 
+
+To fix this we have to modify our ssh config as follows.
+
+#### ~/.ssh/config and/or ${projectDir}/ssh/ssh.config - entry per subnet
+```
+Host 10.0.2.*
+    ForwardAgent yes
+    IdentityFile ~/.ssh/test_rsa
+    ProxyCommand ssh bastion  -W  %h:%p
+    User ansible
+    ControlMaster auto
+    ControlPath ~/.ssh/ansible-%r@%h:%p
+    ControlPersist 5m
+
+Host 10.0.1.*
+    ForwardAgent yes
+    IdentityFile ~/.ssh/test_rsa
+    ProxyCommand ssh bastion  -W  %h:%p
+    User ansible
+    ControlMaster auto
+    ControlPath ~/.ssh/ansible-%r@%h:%p
+    ControlPersist 5m
+```
+
+Or you can do this
+
+#### ~/.ssh/config and/or ${projectDir}/ssh/ssh.config - entry for all subnets
+```
+Host 10.0.*
+    ForwardAgent yes
+    IdentityFile ~/.ssh/test_rsa
+    ProxyCommand ssh bastion  -W  %h:%p
+    User ansible
+    ControlMaster auto
+    ControlPath ~/.ssh/ansible-%r@%h:%p
+    ControlPersist 5m
+
+```
+
+Both work, but with the first approach you will have to remember to modify it again when you add another AZ.
+I prefer the first approach. 
+
+Now let's retest.
+
+#### run ansible playbook - playbooks/decribe-cluster.yml
+```
+$ ansible-playbook playbooks/describe-cluster.yml 
+
+PLAY [cassandra-nodes] *********************************************************
+
+TASK [Run NodeTool Describe Cluster command] ***********************************
+changed: [10.0.1.11]
+changed: [cassandra.node0]
+changed: [10.0.2.10]
+
+PLAY RECAP *********************************************************************
+10.0.1.11                  : ok=1    changed=1    unreachable=0    failed=0   
+10.0.2.10                  : ok=1    changed=1    unreachable=0    failed=0   
+cassandra.node0            : ok=1    changed=1    unreachable=0    failed=0   
+
+```
+
+It can reach all nodes. 
+
+#### Using EC2Snith
 
