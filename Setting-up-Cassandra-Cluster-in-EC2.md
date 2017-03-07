@@ -605,6 +605,15 @@ export CASSANDRA_DNS_NAME="node0.${ENV}.${REGION}.cloudurable.com."
 
 Just like a war plan does not survive the first battle, variable names do not survive the first refactor to add a feature. 
 
+### Why a Bastion server
+
+http://blog.scottlowe.org/2015/12/24/running-ansible-through-ssh-bastion-host/
+http://blog.scottlowe.org/2015/11/21/using-ssh-bastion-host/
+https://medium.com/@paulskarseth/ansible-bastion-host-proxycommand-e6946c945d30#.u9j1nowx2
+https://alexbilbie.com/2014/07/using-ansible-with-a-bastion-host/
+https://10mi2.wordpress.com/2015/01/14/using-ssh-through-a-bastion-host-transparently/
+
+
 ### Creating bastion server
 
 We updated the ***log into server bash script***, the ***associate DNS with IP bash scripts***, and the ***get IP address of ec2 instance bash scripts*** to take arguments and we renamed them to work with bastion EC2 instance and Cassandra Database instances. Then we created a new script called `bin/create-ec2-instance-bastion.sh` to use the new scripts and the appropriate environment variables. 
@@ -807,13 +816,70 @@ bastion | SUCCESS => {
 
 ```
 
+### Installing more than one node to the cluster 
 
+#### resources/user-data/cassandra - AWS EC2 User-Data for Cassandra Database Node 
+```sh
+#!/bin/bash
+set -e
 
-http://blog.scottlowe.org/2015/12/24/running-ansible-through-ssh-bastion-host/
-http://blog.scottlowe.org/2015/11/21/using-ssh-bastion-host/
-https://medium.com/@paulskarseth/ansible-bastion-host-proxycommand-e6946c945d30#.u9j1nowx2
-https://alexbilbie.com/2014/07/using-ansible-with-a-bastion-host/
-https://10mi2.wordpress.com/2015/01/14/using-ssh-through-a-bastion-host-transparently/
+export BIND_IP=`curl http://169.254.169.254/latest/meta-data/local-ipv4`
+
+/opt/cloudurable/bin/cassandra-cloud -cluster-name test \
+                -client-address  ${BIND_IP} \
+                -cluster-address  ${BIND_IP} \
+                -cluster-seeds 10.0.1.10
+
+/bin/systemctl restart  cassandra
+
+```
+
+We also added an extra param to `bin/create-ec2-instance-cassandra.sh`.
+
+#### bin/create-ec2-instance-cassandra.sh -
+```
+#!/bin/bash
+set -e
+
+source bin/ec2-env.sh
+
+if [ -z "$1" ]
+    then
+        PRIVATE_IP_ADDRESS=10.0.1.10
+    else
+        PRIVATE_IP_ADDRESS=$1
+fi
+
+instance_id=$(aws ec2 run-instances --image-id "$CASSANDRA_AMI" --subnet-id  "$SUBNET_PRIVATE" \
+ --instance-type ${CASSANDRA_NODE_SIZE} --private-ip-address ${PRIVATE_IP_ADDRESS}  \
+ --iam-instance-profile "Name=$CASSANDRA_IAM_PROFILE" \
+ --security-group-ids "$CASSANDRA_SECURITY_GROUP" \
+ --user-data file://resources/user-data/cassandra \
+ --key-name "$KEY_PAIR_NAME" | jq --raw-output .Instances[].InstanceId)
+
+echo "Cassandra Database: Cassandra Cluster Node ${instance_id} is being created"
+
+aws ec2 wait instance-exists --instance-ids "$instance_id"
+
+aws ec2 create-tags --resources "${instance_id}" --tags Key=Name,Value="${CASSANDRA_EC2_INSTANCE_NAME}" \
+Key=Cluster,Value="Cassandra" Key=Role,Value="Cassandra_Database_Cluster_Node" Key=Env,Value="DEV"
+
+echo "Cassandra Node ${instance_id} was tagged waiting for status ready"
+
+aws ec2 wait instance-status-ok --instance-ids "$instance_id"
+
+```
+
+If you run it with no logs, then it creates the Cassandra Seed Server. 
+If you run it with an IP address it creates and instance with that private IP.
+(Note that the IP must be in the range of the private subnet we created.)
+
+#### Running bin/create-ec2-instance-cassandra.sh 10.0.1.11
+```sh
+$ bin/create-ec2-instance-cassandra.sh 10.0.1.11
+Cassandra Database: Cassandra Cluster Node i-0e9939e9f62ae33d4 is being created
+Cassandra Node i-0e9939e9f62ae33d4 was tagged waiting for status ready
+```
 
 
 ### Resources
