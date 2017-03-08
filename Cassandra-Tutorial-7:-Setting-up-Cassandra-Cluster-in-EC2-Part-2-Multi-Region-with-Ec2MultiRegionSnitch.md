@@ -813,6 +813,59 @@ Subnet 1 CIDR: 10.2.1.0/24
 Subnet 2 CIDR: 10.2.2.0/24
 ```
 
+#### Add Parameters to Cassandra Cluster CloudFormation
+```javascript
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Setup VPC for Cassandra Cluster for Cassandra Database",
+  "Parameters": {
+    "VpcCidr": {
+      "Description": "Enter VPC CIDR",
+      "Type": "String",
+      "Default": "10.1.0.0/16",
+      "AllowedValues": [
+        "10.0.0.0/16",
+        "10.1.0.0/16",
+        "10.2.0.0/16",
+        "10.3.0.0/16"
+      ]
+    },
+    "subnetPublicCidr": {
+      "Description": "Enter Public Subnet CIDR",
+      "Type": "String",
+      "Default": "10.1.0.0/24",
+      "AllowedValues": [
+        "10.0.0.0/24",
+        "10.1.0.0/24",
+        "10.2.0.0/24",
+        "10.3.0.0/24"
+      ]
+    },
+    "subnetCluster1Cidr": {
+      "Description": "Enter Cluster Subnet Rack 1 CIDR",
+      "Type": "String",
+      "Default": "10.1.1.0/24",
+      "AllowedValues": [
+        "10.0.1.0/24",
+        "10.1.1.0/24",
+        "10.2.1.0/24",
+        "10.3.1.0/24"
+      ]
+    },
+    "subnetCluster2Cidr": {
+      "Description": "Enter Cluster Subnet Rack 2 CIDR",
+      "Type": "String",
+      "Default": "10.1.2.0/24",
+      "AllowedValues": [
+        "10.0.2.0/24",
+        "10.1.2.0/24",
+        "10.2.2.0/24",
+        "10.3.2.0/24"
+      ]
+    }
+  },
+```
+
 ### Modify ansible and ssh config for bastion1 and bastion2
 
 ### Switch to Ec2MultiRegionSnitch snitch
