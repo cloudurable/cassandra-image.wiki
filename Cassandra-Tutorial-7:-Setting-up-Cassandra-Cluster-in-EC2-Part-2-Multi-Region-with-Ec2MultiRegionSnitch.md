@@ -13,12 +13,14 @@ We can get the `broadcast_address` with `curl http://instance-data/latest/meta-d
 
 We have to ensure that the `storage_port` or `ssl_storage_port` (Cassandra yaml) is routable and open. This means for this Cassandra Cluster tutorial that we will need to launch our Cassandra clusters in the public subnet (unless you have a VPC gateway setup). 
 
-### Relaunch Cassandra Cluster Nodes in public subnet
-I am not a fan of this, but unless we are using a private VPC gateway, we will need to launch our nodes into public subnets. This means we will need to lock down access to the Cassandra Cluster Security Group (AWS firewall). We could also lock down the Network ACL, but will leave that as an exercise for the reader.
+### AWS CloudFormation updates: Relaunch Cassandra Cluster Nodes in public subnet
+I am not a fan of this, but unless we are using a private AWS VPN Customer gateway, we will need to launch our nodes into public subnets. This means we will need to lock down access to the *Cassandra Cluster's* *AWS Security Group* (AWS firewall). We could also lock down the Network ACL, but will leave that as an exercise for the reader.
 
-Also calling the subnet for clusters `subnetPrivate1` and `subnetPrivate2`, does make no sense any longer so let's rename them to `subnetCluster1` and `subnetCluster2`.  We don't need a NatGateway any longer since the Cassandra nodes will live in a public subnet (even saying this hurts me). We will also need to create a new route table for the clusters and route the InternetGateway via this new route table. 
+Also calling the subnet for clusters `subnetPrivate1` and `subnetPrivate2` makes no sense any longer so let's rename them to `subnetCluster1` and `subnetCluster2`.  We don't need a `NatGateway` any longer since the Cassandra nodes will live in public subnets (even saying this hurts me see note). We will also need to create a new route table for the clusters and route the `InternetGateway` via this new route table. 
 
-> If you did not get this already, the only time I would use `Ec2MultiRegionSnitch` is if first you are using a Customer VPN Gateway (Amazon VPC VPN to a AWS Customer Gateway).
+> ***Note***: If you did not get this already, the only time I would use `Ec2MultiRegionSnitch` is if first you are using a Customer VPN Gateway (Amazon VPC VPN to a AWS Customer Gateway).
+
+Another change to the Cassandra Cluster CloudFormation is we can no longer hard-code AWS regions and AWS Availability Zones. Instead we will have to use this crazy CloudFormation syntax `"AvailabilityZone": { "Fn::Join" : [ "", [ { "Ref": "AWS::Region"}, "a"] ] }` to lookup the current region and form an AZ string. `Fn::Join` joins a string. `Fn::Ref` looks up references to things like the current region or actual AWS ids. 
 
 #### vpc.json - CloudFormation
 ```javascript
@@ -494,3 +496,42 @@ Also calling the subnet for clusters `subnetPrivate1` and `subnetPrivate2`, does
   }
 }
 ```
+
+We need to be able to pass the region when launching the formation script. 
+
+#### bin/run-vpc-cloudformation.sh - Changing the launch script to take AWS Regione
+```sh
+#!/usr/bin/env bash
+set -e
+source bin/ec2-env.sh
+
+# Set aws-region
+if [ -z "$1" ]
+    then
+        AWS_REGION=${REGION}
+    else
+        AWS_REGION=$1
+fi
+
+aws --region ${REGION} s3 cp cloud-formation/vpc.json s3://$CLOUD_FORMER_S3_BUCKET
+aws --region ${AWS_REGION} cloudformation create-stack --stack-name ${ENV}-vpc-cassandra \
+--template-url "https://s3-us-west-2.amazonaws.com/$CLOUD_FORMER_S3_BUCKET/vpc.json" 
+
+```
+
+Notice that the AWS region (`AWS_REGION`) can be passed as the first argument. 
+
+
+To run it against Ohio do the following. 
+
+#### Running bin/run-vpc-cloudformation.sh us-east-2
+```sh
+$ bin/run-vpc-cloudformation.sh   us-east-2
+upload: cloud-formation/vpc.json to s3://cloudurable-cloudformer-templates/vpc.json
+{
+    "StackId": "arn:aws:cloudformation:us-east-2:821683928919:stack/dev-vpc-cassandra/93f8d830-039c-11e7-9dce-503f3136a135"
+}
+```
+
+> This script/CloudFormation runs everywhere but in Virginia, if you can figure out why, drop us a note, we are hiring.
+
