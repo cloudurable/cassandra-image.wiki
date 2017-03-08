@@ -541,3 +541,18 @@ Terminate all instances (`bastion` and `cassandra`), and delete the other Cassan
 
 To run the Cassandra Cluster CloudFormation after the delete is complete, use `bin/run-vpc-cloudformation.sh us-west-2`.
 
+Using the output from the CloudFormation, modify the `bin/ec2-env.sh` file to use the new subnets, and security groups. Then start up the instances for Cassandra and the bastion.
+
+#### With the original cluster in DC us-west-2
+```
+$ bin/create-ec2-instance-bastion.sh 
+$ bin/create-ec2-instance-cassandra.sh 10.0.1.10 a
+$ bin/create-ec2-instance-cassandra.sh 10.0.2.10 b
+$ bin/create-ec2-instance-cassandra.sh 10.0.1.11 a
+$ bin/create-ec2-instance-cassandra.sh 10.0.2.11 b
+```
+
+### Verify connectivity and status of Cassandra Cluster with ansible
+
+
+
