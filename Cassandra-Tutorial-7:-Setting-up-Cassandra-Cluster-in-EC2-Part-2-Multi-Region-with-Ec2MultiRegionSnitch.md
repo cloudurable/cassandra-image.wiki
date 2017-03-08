@@ -1002,6 +1002,129 @@ bin/create-ec2-instance-cassandra.sh 10.2.2.11 b us-east-2
 
 ### Modify ansible and ssh config for bastion1 and bastion2
 
+Describe. TODO.
+
+#### ssh config (~/.ssh/config or ${projectDir}/ssh.config)
+```
+
+Host bastion1
+  Hostname bastion.dev.us-west-2.cloudurable.com
+  ForwardAgent yes
+  IdentityFile ~/.ssh/test_rsa
+  User ansible
+
+Host bastion2
+  Hostname bastion.dev.us-east-2.cloudurable.com
+  ForwardAgent yes
+  IdentityFile ~/.ssh/test_rsa
+  User ansible
+
+Host 10.1.*
+  ForwardAgent yes
+  IdentityFile ~/.ssh/test_rsa
+  ProxyCommand ssh bastion1  -W  %h:%p
+  User ansible
+  ControlMaster auto
+  ControlPath ~/.ssh/ansible-%r@%h:%p
+  ControlPersist 5m
+
+Host 10.2.*
+  ForwardAgent yes
+  IdentityFile ~/.ssh/test_rsa
+  ProxyCommand ssh bastion2  -W  %h:%p
+  User ansible
+  ControlMaster auto
+  ControlPath ~/.ssh/ansible-%r@%h:%p
+  ControlPersist 5m
+
+```
+
+#### inventory.ini
+```
+[seed1]
+10.1.1.10
+
+[seed2]
+10.2.1.10
+
+[seeds]
+10.1.1.10
+10.1.2.10
+10.2.1.10
+10.2.2.10
+
+[dc1-nodes]
+10.1.1.10
+10.1.1.11
+10.1.2.10
+10.1.2.11
+
+
+[dc2-nodes]
+10.2.1.10
+10.2.1.11
+10.2.2.10
+10.2.2.11
+
+[all-nodes]
+10.1.1.10
+10.1.1.11
+10.1.2.10
+10.1.2.11
+10.2.1.10
+10.2.1.11
+10.2.2.10
+10.2.2.11
+
+[bastions]
+bastion1
+bastion2
+
+```
+
+TODO explain.
+
+#### Ping all of the servers
+```sh
+ansible all-nodes -m ping
+10.1.1.11 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+10.1.2.11 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+10.1.1.10 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+10.1.2.10 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+10.2.1.10 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+10.2.1.11 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+10.2.2.10 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+10.2.2.11 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+```
+
+Explain.
+
+#### Check config
+
 ### Switch to Ec2MultiRegionSnitch snitch
 
 ### Verify new setup
