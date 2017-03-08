@@ -594,4 +594,29 @@ UN  10.0.1.11  95.06 KiB   32           44.4%             b6dc5ac7-d96d-4707-879
 ```
 
 
+### Running servers in the other Region
+In our case the other region is Ohio (us-east-2) as our first region was Oregon (us-west-2).
+In order to create these other instances, we need to have an image in the other region. 
+We can use Packer to recreate the image in the other region like the following.
+
+#### Invoke Packer to recreate the Cassandra Database EC2 AMI in us-east-2
+```
+$ packer build --var-file=packer-vars-us-east-2.json packer-ec2.json
+```
+
+This will recreate the image in the new region.
+https://www.packer.io/docs/templates/user-variables.html
+
+Or you can do an aws ami copy
+
+
+http://docs.aws.amazon.com/cli/latest/reference/ec2/copy-image.html
+
+#### aws copy image
+```
+$ aws ec2 copy-image --source-region us-west-2 --source-image-id ami-6db3310d --name CassandraClusterAMI
+```
+
+The `aws ec2 copy-image` seems a lot faster than recreating the image, and it ensures that you have the same image/AMI running in both regions. Exactly the same!
+
 
