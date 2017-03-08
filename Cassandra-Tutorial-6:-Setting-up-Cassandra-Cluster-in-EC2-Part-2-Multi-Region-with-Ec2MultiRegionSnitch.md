@@ -13,4 +13,13 @@ We can get the `broadcast_address` with `curl http://instance-data/latest/meta-d
 
 We have to ensure that the `storage_port` or `ssl_storage_port` (Cassandra yaml) is routable and open. This means for this Cassandra Cluster tutorial that we will need to launch our Cassandra clusters in the public subnet (unless you have a VPC gateway setup). 
 
+### Relaunch Cassandra Cluster Nodes in public subnet
+I am not a fan of this, but unless we are using a private VPC gateway, we will need to launch our nodes into public subnets. This means we will need to lock down access to the Cassandra Cluster Security Group (AWS firewall). We could also lock down the Network ACL, but will leave that as an exercise for the reader.
 
+Also calling the subnet for clusters `subnetPrivate1` and `subnetPrivate2`, does make no sense any longer so let's rename them to `subnetCluster1` and `subnetCluster2`.  We don't need a NatGateway any longer since the Cassandra nodes will live in a public subnet (even saying this hurts me). We will also need to create a new route table for the clusters and route the InternetGateway via this new route table. 
+
+> If you did not get this already, the only time I would use `Ec2MultiRegionSnitch` is if first you are using a Customer VPN Gateway (Amazon VPC VPN to a AWS Customer Gateway).
+
+#### vpc.json - CloudFormation
+```javascript
+```
