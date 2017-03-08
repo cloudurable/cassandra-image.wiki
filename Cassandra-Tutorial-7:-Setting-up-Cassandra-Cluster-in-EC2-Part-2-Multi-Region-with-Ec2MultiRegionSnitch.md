@@ -644,6 +644,22 @@ bin/create-ec2-instance-bastion.sh us-east-2
 
 Let's ensure the bastion and servers are up.
 
+### For now modify bastion in ssh config
+
+explain why
+
+#### ssh config ~/.ssh/config or ${project_dir}/ssh/ssh.config
+```
+Host bastion
+  Hostname bastion.dev.us-east-2.cloudurable.com
+  ForwardAgent yes
+  IdentityFile ~/.ssh/test_rsa
+  User ansible
+
+```
+
+TBD
+
 #### Ping Cassandra Datacenter nodes with ansible in new Region
 ```sh
 $ ansible cassandra-nodes -m ping
@@ -671,14 +687,27 @@ cassandra.node0 | SUCCESS => {
 ```
 $ ansible cassandra.node0 -a "/opt/cassandra/bin/nodetool status"
 cassandra.node0 | SUCCESS | rc=0 >>
-Datacenter: us-west-2
+Datacenter: us-east-2
 =====================
 Status=Up/Down
 |/ State=Normal/Leaving/Joining/Moving
 --  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
-UN  10.0.2.10  102.25 KiB  32           58.8%             662f8f8d-5f04-4c96-977a-f96d4d03c863  2b
-UN  10.0.1.10  88.06 KiB   32           56.8%             9a1d5f8d-ffa8-4710-9d9d-999606d24474  2a
-UN  10.0.2.11  119.25 KiB  32           40.0%             a622a2b7-1519-46f8-8589-536f782688d3  2b
-UN  10.0.1.11  95.06 KiB   32           44.4%             b6dc5ac7-d96d-4707-8790-ed66a010b67c  2a
+UN  10.0.2.10  99.44 KiB   32           47.9%             b341b653-0f34-4262-b5a1-eb2063b3351e  2b
+UN  10.0.1.10  104.41 KiB  32           58.0%             d6d7fef7-3711-4133-9844-bd329fa13218  2a
+UN  10.0.1.11  100.07 KiB  32           44.3%             64f2f3cd-6361-4fc2-99e5-bff455bda403  2a
+UN  10.0.2.11  95.09 KiB   32           49.8%             4f77bad6-ee73-4baf-9ddd-e6f75ed09332  2b
+
 ```
+Notice the datacenter is `us-east-2`.
+
+The problem is we can only address nodes in `datacenter:us-west-2` or `datacenter:us-east-2`, and our CIDR addresses overlap. What we need is to create a new CIDR addressing scheme that works with both datacenters. (TBD explain this better). 
+ 
+### Modify CloudFormation script to pass CIDR address
+
+### Modify ansible and ssh config for bastion1 and bastion2
+
+### Switch to Ec2MultiRegionSnitch snitch
+
+### Verify new setup
+
 
