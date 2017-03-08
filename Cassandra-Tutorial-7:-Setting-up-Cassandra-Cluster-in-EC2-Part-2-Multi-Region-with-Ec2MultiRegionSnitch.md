@@ -791,10 +791,10 @@ Setting up the CIDR addresses like the following.
 
 ```
 Datacenter 1 VPC (us-west-2)
-VPC CIDR 10.1.0.0/16
+VPC CIDR:      10.1.0.0/16
 
 Public:
-Subnet CIDR: 10.1.0.0/24
+Subnet CIDR:   10.1.0.0/24
 
 Clusters:
 Subnet 1 CIDR: 10.1.1.0/24
@@ -802,11 +802,11 @@ Subnet 2 CIDR: 10.1.2.0/24
 ```
 
 ```
-Datacenter 2 VPC (us-west-2)
-VPC CIDR 10.2.0.0/16
+Datacenter 2 VPC (us-east-2)
+VPC CIDR:      10.2.0.0/16
 
 Public:
-Subnet CIDR: 10.2.0.0/24
+Subnet CIDR:   10.2.0.0/24
 
 Clusters:
 Subnet 1 CIDR: 10.2.1.0/24
