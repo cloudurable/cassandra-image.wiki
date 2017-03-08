@@ -535,3 +535,9 @@ upload: cloud-formation/vpc.json to s3://cloudurable-cloudformer-templates/vpc.j
 
 > This script/CloudFormation runs everywhere but in Virginia, if you can figure out why, drop us a note, we are hiring.
 
+### Delete the earlier Cassandra Cluster CloudFormation
+
+Terminate all instances (`bastion` and `cassandra`), and delete the other Cassandra Cluster CloudFormation since we once again did a major refactor of naming. 
+
+To run the Cassandra Cluster CloudFormation after the delete is complete, use `bin/run-vpc-cloudformation.sh us-west-2`.
+
