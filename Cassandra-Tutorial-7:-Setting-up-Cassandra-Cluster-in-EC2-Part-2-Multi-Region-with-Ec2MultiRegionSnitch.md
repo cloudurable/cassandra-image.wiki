@@ -866,6 +866,78 @@ Subnet 2 CIDR: 10.2.2.0/24
   },
 ```
 
+Now we just modify the bash scripts to configure CIDRs per region for VPC and subnets as follows.
+
+#### bin/ec2-env-region-us-west-2.sh
+```
+...
+export SUBNET_VPC_CIDR=10.1.0.0/16
+export SUBNET_PUBLIC_CIDR=10.1.0.0/24
+export SUBNET_CLUSTER1_CIDR=10.1.1.0/24
+export SUBNET_CLUSTER2_CIDR=10.1.2.0/24
+```
+
+Repeat for the east. 
+#### bin/ec2-env-region-us-east-2.sh
+```
+...
+export SUBNET_VPC_CIDR=10.1.0.0/16
+export SUBNET_PUBLIC_CIDR=10.1.0.0/24
+export SUBNET_CLUSTER1_CIDR=10.1.1.0/24
+export SUBNET_CLUSTER2_CIDR=10.1.2.0/24
+```
+
+Now use these from `bin/update-vpc-cloudformation.sh` and `bin/run-vpc-cloudformation.sh` as follows.
+
+#### bin/run-vpc-cloudformation.sh - load and use CIDRs per AWS Region / Cassandra Datacenter
+```
+#!/usr/bin/env bash
+set -e
+source bin/ec2-env.sh
+
+# Set aws-region
+if [ -z "$1" ]
+    then
+        AWS_REGION=${REGION}
+    else
+        AWS_REGION=$1
+fi
+
+source bin/ec2-env-region.sh
+
+
+aws --region ${REGION} s3 cp cloud-formation/vpc.json s3://$CLOUD_FORMER_S3_BUCKET
+aws --region ${AWS_REGION} cloudformation create-stack --stack-name ${ENV}-vpc-cassandra \
+--template-url "https://s3-us-west-2.amazonaws.com/$CLOUD_FORMER_S3_BUCKET/vpc.json" \
+--parameters ParameterKey=vpcCidr,ParameterValue=${SUBNET_VPC_CIDR} \
+    ParameterKey=subnetPublicCidr,ParameterValue=${SUBNET_PUBLIC_CIDR} \
+    ParameterKey=subnetCluster1Cidr,ParameterValue=${SUBNET_CLUSTER1_CIDR} \
+    ParameterKey=subnetCluster2Cidr,ParameterValue=${SUBNET_CLUSTER2_CIDR}
+```
+
+TODO describe the above. 
+
+Let's cleanup the old *Cassandra Cluster CloudFormation* stacks. First, terminate all bastion and cassandra database EC2 instances in both regions in AWS. Then delete the old *Cassandra Cluster CloudFormation* stacks in both the first region (Oregon/us-west-2) and the second region (Ohio/us-east-2).
+
+Next we want to recreate our VPCs. 
+
+#### Recreate the VPCs with the parameterized CIDR
+```sh
+
+$ bin/run-vpc-cloudformation.sh   us-west-2
+upload: cloud-formation/vpc.json to s3://cloudurable-cloudformer-templates/vpc.json
+{
+    "StackId": "arn:aws:cloudformation:us-west-2:821683928919:stack/dev-vpc-cassandra/ce52ae30-03d2-11e7-a467-503a90a9c435"
+}
+
+$ bin/run-vpc-cloudformation.sh   us-east-2
+upload: cloud-formation/vpc.json to s3://cloudurable-cloudformer-templates/vpc.json
+{
+    "StackId": "arn:aws:cloudformation:us-east-2:821683928919:stack/dev-vpc-cassandra/d472d380-03d2-11e7-b212-50a68a27082a"
+}
+
+``` 
+
 ### Modify ansible and ssh config for bastion1 and bastion2
 
 ### Switch to Ec2MultiRegionSnitch snitch
