@@ -787,6 +787,32 @@ The problem is we can only address nodes in `datacenter:us-west-2` or `datacente
  
 ### Modify CloudFormation script to pass CIDR address
 
+Setting up the CIDR addresses like the following.
+
+```
+Datacenter 1 VPC (us-west-2)
+VPC CIDR 10.1.0.0/16
+
+Public:
+Subnet CIDR: 10.1.0.0/24
+
+Clusters:
+Subnet 1 CIDR: 10.1.1.0/24
+Subnet 2 CIDR: 10.1.2.0/24
+```
+
+```
+Datacenter 2 VPC (us-west-2)
+VPC CIDR 10.2.0.0/16
+
+Public:
+Subnet CIDR: 10.2.0.0/24
+
+Clusters:
+Subnet 1 CIDR: 10.2.1.0/24
+Subnet 2 CIDR: 10.2.2.0/24
+```
+
 ### Modify ansible and ssh config for bastion1 and bastion2
 
 ### Switch to Ec2MultiRegionSnitch snitch
