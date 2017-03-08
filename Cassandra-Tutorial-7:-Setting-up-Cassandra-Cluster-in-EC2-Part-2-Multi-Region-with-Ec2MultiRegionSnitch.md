@@ -866,6 +866,39 @@ Subnet 2 CIDR: 10.2.2.0/24
   },
 ```
 
+Then we have to use those CloudFormation parameters.
+
+#### vpc.json - use CloudFormation parameters
+```
+  "Resources": {
+    "vpcMain": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": {"Ref": "vpcCidr"},
+        ...
+    },
+    "subnetPublic": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "CidrBlock": {"Ref": "subnetPublicCidr"},
+        ...
+    },
+    "subnetCluster1": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "CidrBlock": {"Ref": "subnetCluster1Cidr"},
+        ...
+      }
+    },
+    "subnetCluster2": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "CidrBlock": {"Ref": "subnetCluster2Cidr"},
+        ...
+      }
+    },
+```
+
 Now we just modify the bash scripts to configure CIDRs per region for VPC and subnets as follows.
 
 #### bin/ec2-env-region-us-west-2.sh
