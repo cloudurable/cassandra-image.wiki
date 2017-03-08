@@ -819,7 +819,7 @@ Subnet 2 CIDR: 10.2.2.0/24
   "AWSTemplateFormatVersion": "2010-09-09",
   "Description": "Setup VPC for Cassandra Cluster for Cassandra Database",
   "Parameters": {
-    "VpcCidr": {
+    "vpcCidr": {
       "Description": "Enter VPC CIDR",
       "Type": "String",
       "Default": "10.1.0.0/16",
@@ -944,7 +944,7 @@ But first modify the environment variables to match our new VPC, subnet and secu
 #### Launching 4 Cassandra Database servers and a bastion into each region
 ```sh
 # Create Bastion Node for Oregon/us-west-2
-bin/create-ec2-instance-cassandra.sh us-west-2
+bin/create-ec2-instance-bastion.sh us-west-2
 
 # Create Cassandra Nodes for Oregon/us-west-2
 bin/create-ec2-instance-cassandra.sh 10.1.1.10 a us-west-2
@@ -958,7 +958,7 @@ bin/create-ec2-instance-cassandra.sh us-east-2
 
 
 # Create Cassandra nodes for Ohio/us-east-2
-bin/create-ec2-instance-cassandra.sh 10.2.1.10 a us-east-2
+bin/create-ec2-instance-bastion.sh 10.2.1.10 a us-east-2
 bin/create-ec2-instance-cassandra.sh 10.2.2.10 b us-east-2
 bin/create-ec2-instance-cassandra.sh 10.2.1.11 a us-east-2
 bin/create-ec2-instance-cassandra.sh 10.2.2.11 b us-east-2
