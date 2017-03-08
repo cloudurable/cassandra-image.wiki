@@ -578,3 +578,20 @@ cassandra.node0 | SUCCESS => {
 
 ```
 
+#### Check node health.
+```
+$ ansible cassandra.node0 -a "/opt/cassandra/bin/nodetool status"
+cassandra.node0 | SUCCESS | rc=0 >>
+Datacenter: us-west-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  10.0.2.10  102.25 KiB  32           58.8%             662f8f8d-5f04-4c96-977a-f96d4d03c863  2b
+UN  10.0.1.10  88.06 KiB   32           56.8%             9a1d5f8d-ffa8-4710-9d9d-999606d24474  2a
+UN  10.0.2.11  119.25 KiB  32           40.0%             a622a2b7-1519-46f8-8589-536f782688d3  2b
+UN  10.0.1.11  95.06 KiB   32           44.4%             b6dc5ac7-d96d-4707-8790-ed66a010b67c  2a
+```
+
+
+
