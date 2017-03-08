@@ -938,6 +938,35 @@ upload: cloud-formation/vpc.json to s3://cloudurable-cloudformer-templates/vpc.j
 
 ``` 
 
+Once the CloudFormation are done creating, it is time to launch our instances. 
+But first modify the environment variables to match our new VPC, subnet and security groups. 
+
+#### Launching 4 Cassandra Database servers and a bastion into each region
+```sh
+# Create Bastion Node for Oregon/us-west-2
+bin/create-ec2-instance-cassandra.sh us-west-2
+
+# Create Cassandra Nodes for Oregon/us-west-2
+bin/create-ec2-instance-cassandra.sh 10.1.1.10 a us-west-2
+bin/create-ec2-instance-cassandra.sh 10.1.2.10 b us-west-2
+bin/create-ec2-instance-cassandra.sh 10.1.1.11 a us-west-2
+bin/create-ec2-instance-cassandra.sh 10.1.2.11 b us-west-2
+
+
+# Create Bastion for Ohio/us-east-2
+bin/create-ec2-instance-cassandra.sh us-east-2
+
+
+# Create Cassandra nodes for Ohio/us-east-2
+bin/create-ec2-instance-cassandra.sh 10.2.1.10 a us-east-2
+bin/create-ec2-instance-cassandra.sh 10.2.2.10 b us-east-2
+bin/create-ec2-instance-cassandra.sh 10.2.1.11 a us-east-2
+bin/create-ec2-instance-cassandra.sh 10.2.2.11 b us-east-2
+
+```
+
+
+
 ### Modify ansible and ssh config for bastion1 and bastion2
 
 ### Switch to Ec2MultiRegionSnitch snitch
