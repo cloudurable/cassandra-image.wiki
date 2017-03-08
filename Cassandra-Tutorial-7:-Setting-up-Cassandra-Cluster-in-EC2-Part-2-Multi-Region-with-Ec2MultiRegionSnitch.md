@@ -620,4 +620,65 @@ $ aws --region us-east-2 ec2 copy-image --source-region us-west-2 \
 
 The `aws ec2 copy-image` seems a lot faster than recreating the image, and it ensures that you have the same image/AMI running in both regions. Exactly the same!
 
+### Add ability to pass EC2 Region as a param to all scripts
+
+TBD
+
+### Launch and test servers in new Region
+
+#### Launch servers in new region
+```sh
+bin/create-ec2-instance-cassandra.sh 10.0.1.10 a us-east-2
+bin/create-ec2-instance-cassandra.sh 10.0.2.10 b us-east-2
+bin/create-ec2-instance-cassandra.sh 10.0.1.11 a us-east-2
+bin/create-ec2-instance-cassandra.sh 10.0.2.11 b us-east-2
+```
+
+
+#### Launch bastion in new region
+```sh
+bin/create-ec2-instance-bastion.sh us-east-2
+```
+
+### Verify connectivity ansible for new Cassandra Datacenter in new AWS Region
+
+Let's ensure the bastion and servers are up.
+
+#### Ping Cassandra Datacenter nodes with ansible in new Region
+```sh
+$ ansible cassandra-nodes -m ping
+10.0.2.11 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+cassandra.node0 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+10.0.1.11 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+10.0.2.10 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+
+```
+
+
+#### Check node health.
+```
+$ ansible cassandra.node0 -a "/opt/cassandra/bin/nodetool status"
+cassandra.node0 | SUCCESS | rc=0 >>
+Datacenter: us-west-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  10.0.2.10  102.25 KiB  32           58.8%             662f8f8d-5f04-4c96-977a-f96d4d03c863  2b
+UN  10.0.1.10  88.06 KiB   32           56.8%             9a1d5f8d-ffa8-4710-9d9d-999606d24474  2a
+UN  10.0.2.11  119.25 KiB  32           40.0%             a622a2b7-1519-46f8-8589-536f782688d3  2b
+UN  10.0.1.11  95.06 KiB   32           44.4%             b6dc5ac7-d96d-4707-8790-ed66a010b67c  2a
+```
 
