@@ -614,7 +614,8 @@ http://docs.aws.amazon.com/cli/latest/reference/ec2/copy-image.html
 
 #### aws copy image
 ```
-$ aws ec2 copy-image --source-region us-west-2 --source-image-id ami-6db3310d --name CassandraClusterAMI
+$ aws --region us-east-2 ec2 copy-image --source-region us-west-2 \
+      --source-image-id ami-6db3310d --name CassandraClusterAMI
 ```
 
 The `aws ec2 copy-image` seems a lot faster than recreating the image, and it ensures that you have the same image/AMI running in both regions. Exactly the same!
