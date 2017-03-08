@@ -1217,7 +1217,51 @@ Explain.
 
 #### Check config
 
+TODO 
+
+#### nodetool status on seed1 
+```
+$ ansible seed1 -a "/opt/cassandra/bin/nodetool status"
+10.1.1.10 | SUCCESS | rc=0 >>
+Datacenter: us-west-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  10.1.2.11  95.01 KiB  32           43.4%             aa5e2391-324d-4500-b71e-e72ede2ecfd0  2b
+UN  10.1.1.11  75.92 KiB  32           54.1%             67cba82d-45d0-40c6-b73a-db0330d7ccb0  2a
+UN  10.1.2.10  84.74 KiB  32           51.4%             bda4cea4-16ca-46e1-b3b0-ecff038d3007  2b
+UN  10.1.1.10  70.56 KiB  32           51.1%             702ba933-fd4c-4236-bc8c-25bd17acd67b  2a
+```
+
+Explain this.
+
+
+#### nodetool status on seed1 
+```
+$ ansible seed2 -a "/opt/cassandra/bin/nodetool status"
+10.2.1.10 | SUCCESS | rc=0 >>
+Datacenter: us-east-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  10.2.1.10  88.08 KiB  32           44.3%             eb4d29eb-00ab-4708-b0bc-9bae6145107b  2a
+UN  10.2.2.10  65.66 KiB  32           45.1%             1db995a1-9cb4-4df3-beb5-8e3c7aa3984e  2b
+UN  10.2.2.11  114.16 KiB 32           53.4%             be4b5cef-b900-405f-ad90-34e1c663cd6b  2b
+UN  10.2.1.11  75.92 KiB  32           57.2%             e5fb0233-f24b-4e4a-8eaf-a61201bbc23e  2a
+
+
+```
+
+
+Explain. Two datacenters that don't see each other. 
+
+Use Ec2MultiRegionSnitch.
+
 ### Switch to Ec2MultiRegionSnitch snitch
+
+### Check config again
 
 ### Verify new setup
 
