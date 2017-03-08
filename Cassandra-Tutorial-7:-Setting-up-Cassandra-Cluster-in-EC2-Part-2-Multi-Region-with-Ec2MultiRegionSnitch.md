@@ -705,6 +705,58 @@ bin/associate-route53-DNS-with-IP.sh ${BASTION_EC2_INSTANCE_NAME} ${BASTION_DNS_
 
 ```
 
+The `bin/create-ec2-instance-cassandra.sh` also can load a AWS User-Data file per region 
+by employing `--user-data "file://resources/user-data/cassandra-${AWS_REGION}"` as follows.
+
+#### bin/create-ec2-instance-cassandra.sh -
+```sh
+instance_id=$(aws --region ${AWS_REGION} ec2 run-instances --image-id "$CASSANDRA_AMI" \
+ --subnet-id  "$SUBNET_PRIVATE" \
+ --instance-type ${CASSANDRA_NODE_SIZE} --private-ip-address ${PRIVATE_IP_ADDRESS}  \
+ --iam-instance-profile "Name=$CASSANDRA_IAM_PROFILE" \
+ --security-group-ids "$CASSANDRA_SECURITY_GROUP" \
+ --user-data "file://resources/user-data/cassandra-${AWS_REGION}" | jq --raw-output .Instances[].InstanceId)
+```
+
+Then we load a user data per region
+
+
+#### resources/user-data/cassandra-us-west-2
+```
+#!/bin/bash
+set -e
+
+export BIND_IP=`curl http://169.254.169.254/latest/meta-data/local-ipv4`
+
+/opt/cloudurable/bin/cassandra-cloud -cluster-name test \
+                -client-address  ${BIND_IP} \
+                -cluster-address  ${BIND_IP} \
+                -cluster-seeds 10.0.1.10,10.0.2.10 \
+                -snitch Ec2Snitch
+
+
+/bin/systemctl restart  cassandra
+
+
+```
+#### resources/user-data/cassandra-us-east-2
+```
+#!/bin/bash
+set -e
+
+export BIND_IP=`curl http://169.254.169.254/latest/meta-data/local-ipv4`
+
+/opt/cloudurable/bin/cassandra-cloud -cluster-name test \
+                -client-address  ${BIND_IP} \
+                -cluster-address  ${BIND_IP} \
+                -cluster-seeds 10.0.1.10,10.0.2.10 \
+                -snitch Ec2Snitch
+
+
+/bin/systemctl restart  cassandra
+
+```
+
 ### Launch and test servers in new Region
 
 TBD
@@ -973,6 +1025,46 @@ upload: cloud-formation/vpc.json to s3://cloudurable-cloudformer-templates/vpc.j
 
 Once the CloudFormation are done creating, it is time to launch our instances. 
 But first modify the environment variables to match our new VPC, subnet and security groups. 
+
+But before we do that we need to change the seeds per region in the user-data.
+
+
+#### resources/user-data/cassandra-us-west-2
+```
+#!/bin/bash
+set -e
+
+export BIND_IP=`curl http://169.254.169.254/latest/meta-data/local-ipv4`
+
+/opt/cloudurable/bin/cassandra-cloud -cluster-name test \
+                -client-address  ${BIND_IP} \
+                -cluster-address  ${BIND_IP} \
+                -cluster-seeds 10.1.1.10,10.1.2.10 \
+                -snitch Ec2Snitch
+
+
+/bin/systemctl restart  cassandra
+
+
+```
+
+#### resources/user-data/cassandra-us-east-2
+```
+#!/bin/bash
+set -e
+
+export BIND_IP=`curl http://169.254.169.254/latest/meta-data/local-ipv4`
+
+/opt/cloudurable/bin/cassandra-cloud -cluster-name test \
+                -client-address  ${BIND_IP} \
+                -cluster-address  ${BIND_IP} \
+                -cluster-seeds 10.2.1.10,10.2.2.10 \
+                -snitch Ec2Snitch
+
+
+/bin/systemctl restart  cassandra
+
+```
 
 #### Launching 4 Cassandra Database servers and a bastion into each region
 ```sh
