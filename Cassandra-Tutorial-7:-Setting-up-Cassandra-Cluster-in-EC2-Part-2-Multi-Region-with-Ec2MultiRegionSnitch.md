@@ -554,5 +554,27 @@ $ bin/create-ec2-instance-cassandra.sh 10.0.2.11 b
 
 ### Verify connectivity and status of Cassandra Cluster with ansible
 
+Let's ensure the bastion and servers are up.
 
+#### Ping Cassandra Cluster nodes with ansible
+```sh
+$ ansible cassandra-nodes -m ping
+10.0.2.11 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+cassandra.node0 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+10.0.1.11 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+10.0.2.10 | SUCCESS => {
+    "changed": false, 
+    "ping": "pong"
+}
+
+```
 
