@@ -13,6 +13,13 @@ We can get the `broadcast_address` with `curl http://instance-data/latest/meta-d
 
 We have to ensure that the `storage_port` or `ssl_storage_port` (Cassandra yaml) is routable and open. This means for this Cassandra Cluster tutorial that we will need to launch our Cassandra clusters in the public subnet (unless you have a VPC gateway setup). 
 
+Each node will have two physical network interfaces in a multi-datacenter/multi-region installation. And our aim is to deploy our *Cassandra cluster* across multiple Amazon EC2 regions using the `Ec2MultiRegionSnitch`. We need to follow these configuration steps (`cassandra.yaml`):
+
+* Set `listen_address` to Cassandra node's private IP or hostname
+* Set `broadcast_address` to the Cassandra node's public IP or VPN routable IP for communication between AWS regions
+* Set `listen_on_broadcast_address` to true
+* If the `Cassandra node` is a seed node, add the node's public IP address or hostname to the seeds list????
+
 ### AWS CloudFormation updates: Relaunch Cassandra Cluster Nodes in public subnet
 I am not a fan of this, but unless we are using a private AWS VPN Customer gateway, we will need to launch our nodes into public subnets. This means we will need to lock down access to the *Cassandra Cluster's* *AWS Security Group* (AWS firewall). We could also lock down the Network ACL, but will leave that as an exercise for the reader.
 
