@@ -9,7 +9,7 @@ Like before we want to configure the cassandra.yaml, to the listen_address of th
 This will connect the Cassandra Cluster nodes in one *AWS region* to bind to nodes in another AWS/region (Cassandra datacenter). For traffic in the same AWS region/Casandra datacenter, Cassandra switches to the private IP after establishing a connection.
 
 Just like in the last tutorial we will use the `cassandra-cloud` project to generate the cassandra.yaml config.
-We can get the `broadcast_address` with `curl http://instance-data/latest/meta-data/public-ipv4`.
+We can get the `broadcast_address` with `curl http://169.254.169.254/latest/meta-data/public-ipv4`.
 
 We have to ensure that the `storage_port` or `ssl_storage_port` (Cassandra yaml) is routable and open. This means for this Cassandra Cluster tutorial that we will need to launch our Cassandra clusters in the public subnet (unless you have a VPC gateway setup). 
 
