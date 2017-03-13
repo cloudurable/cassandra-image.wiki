@@ -1316,6 +1316,78 @@ Use Ec2MultiRegionSnitch.
 
 ```
 
+Running the playbook.
+
+#### Running playbooks/connect.yml
+```sh
+$ ansible-playbook playbooks/connect-regions.yml 
+
+PLAY [all-nodes] ***************************************************************
+
+TASK [Copy template] ***********************************************************
+ok: [10.1.1.10]
+ok: [10.1.1.11]
+ok: [10.1.2.11]
+ok: [10.1.2.10]
+ok: [10.2.1.10]
+ok: [10.2.1.11]
+ok: [10.2.2.11]
+ok: [10.2.2.10]
+
+TASK [Get bind_ip] *************************************************************
+changed: [10.1.2.11]
+ [WARNING]: Consider using get_url or uri module rather than running curl
+
+changed: [10.1.1.10]
+changed: [10.1.2.10]
+changed: [10.1.1.11]
+changed: [10.2.1.10]
+changed: [10.2.1.11]
+changed: [10.2.2.10]
+changed: [10.2.2.11]
+
+TASK [Get broadcast_ip] ********************************************************
+changed: [10.1.1.10]
+changed: [10.1.2.11]
+changed: [10.1.1.11]
+changed: [10.1.2.10]
+changed: [10.2.1.10]
+changed: [10.2.1.11]
+changed: [10.2.2.11]
+changed: [10.2.2.10]
+
+TASK [Configure Cassandra] *****************************************************
+changed: [10.1.1.10]
+changed: [10.1.2.11]
+changed: [10.1.1.11]
+changed: [10.1.2.10]
+changed: [10.2.1.10]
+changed: [10.2.1.11]
+changed: [10.2.2.10]
+changed: [10.2.2.11]
+
+TASK [Restart Cassandra] *******************************************************
+changed: [10.1.1.10]
+changed: [10.1.1.11]
+changed: [10.1.2.11]
+changed: [10.1.2.10]
+changed: [10.2.1.10]
+changed: [10.2.2.10]
+changed: [10.2.1.11]
+changed: [10.2.2.11]
+
+PLAY RECAP *********************************************************************
+10.1.1.10                  : ok=5    changed=4    unreachable=0    failed=0   
+10.1.1.11                  : ok=5    changed=4    unreachable=0    failed=0   
+10.1.2.10                  : ok=5    changed=4    unreachable=0    failed=0   
+10.1.2.11                  : ok=5    changed=4    unreachable=0    failed=0   
+10.2.1.10                  : ok=5    changed=4    unreachable=0    failed=0   
+10.2.1.11                  : ok=5    changed=4    unreachable=0    failed=0   
+10.2.2.10                  : ok=5    changed=4    unreachable=0    failed=0   
+10.2.2.11                  : ok=5    changed=4    unreachable=0    failed=0  
+```
+
+
 ### Check config again
 
 TBD
