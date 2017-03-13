@@ -1268,8 +1268,111 @@ Use Ec2MultiRegionSnitch.
 
 ### Switch to Ec2MultiRegionSnitch snitch
 
+#### playbooks/connect-regions.yaml
+```yaml
+---
+- hosts: all-nodes
+  gather_facts: no
+  become: true
+  remote_user: ansible
+  vars:
+    cluster_name: test
+    seeds: 52.14.159.203,52.14.108.53,54.202.57.109,54.149.126.26
+    aws_meta: http://169.254.169.254/latest/meta-data
+    bind_ip: "{{aws_meta}}/local-ipv4"
+    broadcast_ip: "{{aws_meta}}/public-ipv4"
+
+
+  tasks:
+
+  - name : "Copy template"
+    copy:
+      src: ../resources/opt/cassandra/conf/cassandra-yaml.template
+      dest: /opt/cassandra/conf/cassandra-yaml.template
+      owner: cassandra
+      group: cassandra
+      mode: "u=rw,g=r,o=r"
+
+  - name : "Get bind_ip"
+    command: curl {{bind_ip}}
+    register: bind_ip_contents
+
+  - name : "Get broadcast_ip"
+    command: curl {{broadcast_ip}}
+    register: broadcast_ip_contents
+
+  - name: Configure Cassandra
+    command: "/opt/cloudurable/bin/cassandra-cloud -cluster-name  {{cluster_name}} \
+                              -client-address  {{bind_ip_contents.stdout}} \
+                              -cluster-address  {{bind_ip_contents.stdout}} \
+                              -cluster-seeds {{seeds}} \
+                              -cluster-broadcast-address {{broadcast_ip_contents.stdout}} \
+                              -snitch Ec2MultiRegionSnitch"
+
+  - name: Restart Cassandra
+    command: "/bin/systemctl restart  cassandra"
+
+
+
+```
+
 ### Check config again
 
+TBD
+
 ### Verify new setup
+
+#### status on seed1
+```
+$ ansible seed1  -a "/opt/cassandra/bin/nodetool status"
+10.1.1.10 | SUCCESS | rc=0 >>
+Datacenter: us-east-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address         Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  52.14.159.203   198.57 KiB  32           28.1%             3b268d9b-56dd-48a7-b614-2f29f1757593  2b
+UN  52.14.156.148   241.97 KiB  32           24.5%             c73e4c97-6b3e-4fc5-ac4d-59afacceb219  2b
+UN  52.14.108.53    239.15 KiB  32           26.1%             38a314ff-a0a0-40b2-8ead-426fb975f2f4  2a
+UN  52.14.139.245   195.85 KiB  32           25.4%             9fa3c21d-7d12-4a1a-8116-77ce89319d23  2a
+Datacenter: us-west-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address         Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  54.202.137.143  194.06 KiB  32           24.1%             4afd0d96-6536-40af-8983-28b2581148d2  2a
+UN  54.202.57.109   234.12 KiB  32           26.5%             32002e7b-2867-47ce-b637-ed135ff2b8eb  2b
+UN  54.187.138.240  220.24 KiB  32           20.1%             f13f3aef-035b-47a1-a1f3-a9b0d077408d  2b
+UN  54.149.126.26   194.18 KiB  32           25.3%             440eef64-1471-4711-987d-21f5b8819f8e  2a
+
+```
+
+
+#### status on seed2
+```
+$ ansible seed2  -a "/opt/cassandra/bin/nodetool status"
+10.1.1.10 | SUCCESS | rc=0 >>
+Datacenter: us-east-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address         Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  52.14.159.203   198.57 KiB  32           28.1%             3b268d9b-56dd-48a7-b614-2f29f1757593  2b
+UN  52.14.156.148   241.97 KiB  32           24.5%             c73e4c97-6b3e-4fc5-ac4d-59afacceb219  2b
+UN  52.14.108.53    239.15 KiB  32           26.1%             38a314ff-a0a0-40b2-8ead-426fb975f2f4  2a
+UN  52.14.139.245   195.85 KiB  32           25.4%             9fa3c21d-7d12-4a1a-8116-77ce89319d23  2a
+Datacenter: us-west-2
+=====================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address         Load       Tokens       Owns (effective)  Host ID                               Rack
+UN  54.202.137.143  194.06 KiB  32           24.1%             4afd0d96-6536-40af-8983-28b2581148d2  2a
+UN  54.202.57.109   234.12 KiB  32           26.5%             32002e7b-2867-47ce-b637-ed135ff2b8eb  2b
+UN  54.187.138.240  220.24 KiB  32           20.1%             f13f3aef-035b-47a1-a1f3-a9b0d077408d  2b
+UN  54.149.126.26   194.18 KiB  32           25.3%             440eef64-1471-4711-987d-21f5b8819f8e  2a
+
+```
+
+
 
 
