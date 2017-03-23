@@ -15,10 +15,9 @@ Cloudurable provides:
 * [Cassandra Consulting: Architecture Analysis](http://cloudurable.com/service-architecture-analysis-cassandra-or-kafka-aws-ec2/index.html)
 
 #### AWS Cassandra Deployment Guides
-<a href="http://cloudurable.com/ppt/amazon-cassandra.pdf">Cloudurable&trade;| Guide to AWS Cassandra Deploy</a>
-<br />
-<a href="http://cloudurable.com/ppt/amazon-cassandra-notes.pdf">Cloudurable&trade;| AWS Cassandra Guidelines and Notes</a>
-<br />
+
+* <a href="http://cloudurable.com/ppt/amazon-cassandra.pdf">Cloudurable&trade;| Guide to AWS Cassandra Deploy</a>
+* <a href="http://cloudurable.com/ppt/amazon-cassandra-notes.pdf">Cloudurable&trade;| AWS Cassandra Guidelines and Notes</a>
 
 #### Cassandra Cluster/DevOps/DBA tutorial
 * [Cassandra Cluster Tutorial 1 - Vagrant Cassandra Cluster, DevOps testing](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-1:-Setting-up-a-Cassandra-cluster-with-cassandra-image-and-cassandra-cloud-project-with-Vagrant)
