@@ -1,0 +1,28 @@
+We are looking to create CloudWatch health and metrics support for QBit. 
+[QBit, the microservices engine,](https://github.com/advantageous/qbit) already supports health checks and metrics via StatsD and Consul. 
+
+We want to add similar support for CloudWatch. 
+
+The AWS Cloudwatch API is in the [maven public repo](https://search.maven.org/#artifactdetails%7Ccom.amazonaws%7Caws-java-sdk-cloudwatch%7C1.11.113%7Cjar).
+
+The first step is to import it. 
+
+
+```java
+group 'cloudurable'
+version '1.0-SNAPSHOT'
+
+apply plugin: 'java'
+
+sourceCompatibility = 1.5
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testCompile group: 'junit', name: 'junit', version: '4.11'
+    compile 'com.amazonaws:aws-java-sdk-cloudwatch:1.11.113'
+}
+
+``` 
