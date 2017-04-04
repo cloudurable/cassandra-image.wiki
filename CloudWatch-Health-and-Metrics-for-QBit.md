@@ -83,7 +83,7 @@ MetricName(String) - "HealthState"
 Namespace(String) - "Service Health" (configurable)
 OKActions(Collection<String> oKActions) - ?
 Period(Integer period)- 1 second
-Statistic(Statistic Statistic) - TBD
+Statistic(Statistic Statistic) - SampleCount
 Threshold(Double threshold) - 1 (if 0 then unhealthy if 1 then healthy)
 Unit(StandardUnit unit) - None
 ```
