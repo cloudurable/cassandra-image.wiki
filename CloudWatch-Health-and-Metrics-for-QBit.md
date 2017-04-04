@@ -72,19 +72,19 @@ Ok for a service health state.
 #### Alarm for health state
 ```
 ActionsEnabled(Boolean) - true
-AlarmDescription(String) - ${serviceName} on ${ec2InstanceId} health
-AlarmName(String) - Health Alarm for ${serviceName} on ${ec2InstanceId}.
-ComparisonOperator(ComparisonOperator) - TBD
+AlarmDescription(String) - "${serviceName} on ${ec2InstanceId} health"
+AlarmName(String) - "Health Alarm for ${serviceName} on ${ec2InstanceId}"
+ComparisonOperator(ComparisonOperator) - LessThanThreshold 
 Dimensions(Collection<Dimension> dimensions) - TBD
 EvaluationPeriods(Integer evaluationPeriods) - 1
 ExtendedStatistic(String extendedStatistic) - ?
 InsufficientDataActions(Collection<String>)- ?
-MetricName(String) - HealthState
-Namespace(String) - Service Health (configurable)
+MetricName(String) - "HealthState"
+Namespace(String) - "Service Health" (configurable)
 OKActions(Collection<String> oKActions) - ?
-Period(Integer period)- ? 1 second, 60 seconds, not sure
+Period(Integer period)- 1 second
 Statistic(Statistic Statistic) - TBD
-Threshold(Double threshold) - 0 (if 0 then unhealthy if 1 then healthy)
-Unit(StandardUnit unit) - ?
+Threshold(Double threshold) - 1 (if 0 then unhealthy if 1 then healthy)
+Unit(StandardUnit unit) - None
 ```
 
