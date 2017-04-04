@@ -30,4 +30,6 @@ dependencies {
 QBit has an internal health system that can report up to Consul. 
 We would like to create an implementation that plugs into QBit but reports up to CloudWatch via [PutAlarm of the CloudWatch Client](http://docs.aws.amazon.com/AWSJavaSDK/latest/javadoc/index.html?com/amazonaws/services/cloudwatch/AmazonCloudWatchClient.html).
 
+We want to use the [AmazonCloudWatchAsync client](http://docs.aws.amazon.com/AWSJavaSDK/latest/javadoc/com/amazonaws/services/cloudwatch/AbstractAmazonCloudWatchAsync.html)
+
 
