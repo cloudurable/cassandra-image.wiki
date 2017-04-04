@@ -76,7 +76,7 @@ AlarmDescription(String) - "${serviceName} on ${ec2InstanceId} health"
 AlarmName(String) - "Health Alarm for ${serviceName} on ${ec2InstanceId}"
 AlarmActions(Collection<String) - list of actions ("arn:aws:sns:us-east-1: 111122223333: MyTopic")
 ComparisonOperator(ComparisonOperator) - LessThanThreshold 
-Dimensions(Collection<Dimension> dimensions) - TBD
+Dimensions(Collection<Dimension> dimensions) - InstanceId=i-1234, serviceName=Foo
 EvaluationPeriods(Integer evaluationPeriods) - 1
 ExtendedStatistic(String extendedStatistic) - ?
 InsufficientDataActions(Collection<String>)- ?
