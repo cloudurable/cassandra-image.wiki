@@ -32,4 +32,4 @@ We would like to create an implementation that plugs into QBit but reports up to
 
 We want to use the [AmazonCloudWatchAsync client](http://docs.aws.amazon.com/AWSJavaSDK/latest/javadoc/com/amazonaws/services/cloudwatch/AbstractAmazonCloudWatchAsync.html)
 
-
+We have worked with Reakt and the [AWS Async handler before](http://docs.aws.amazon.com/AWSJavaSDK/latest/javadoc/com/amazonaws/handlers/AsyncHandler.html). I think it was for DynamoDB or Kinesis. We should probably have a lib just for Reakt and AWS AsyncHandler. 
