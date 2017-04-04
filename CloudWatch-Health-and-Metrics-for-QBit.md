@@ -74,6 +74,7 @@ Ok for a service health state.
 ActionsEnabled(Boolean) - true
 AlarmDescription(String) - "${serviceName} on ${ec2InstanceId} health"
 AlarmName(String) - "Health Alarm for ${serviceName} on ${ec2InstanceId}"
+AlarmActions(Collection<String) - list of actions ("arn:aws:sns:us-east-1: 111122223333: MyTopic")
 ComparisonOperator(ComparisonOperator) - LessThanThreshold 
 Dimensions(Collection<Dimension> dimensions) - TBD
 EvaluationPeriods(Integer evaluationPeriods) - 1
@@ -87,4 +88,5 @@ Statistic(Statistic Statistic) - SampleCount
 Threshold(Double threshold) - 1 (if 0 then unhealthy if 1 then healthy)
 Unit(StandardUnit unit) - None
 ```
+
 
