@@ -43,3 +43,24 @@ public Future<PutMetricAlarmResult> putMetricAlarmAsync(PutMetricAlarmRequest re
                                                         AsyncHandler<PutMetricAlarmRequest,PutMetricAlarmResult> asyncHandler)
 
 ```
+
+The alarm data has these properties.
+
+####Alarm properties
+```
+ActionsEnabled(Boolean) - Indicates whether actions should be executed during any changes to the alarm state.
+AlarmDescription(String) - The description of the alarm.
+AlarmName(String) - The name for the alarm.
+ComparisonOperator(ComparisonOperator) - The arithmetic operation to use when comparing the specified statistic and threshold.
+Dimensions(Collection<Dimension> dimensions) - The dimensions for the metric associated with the alarm.
+EvaluationPeriods(Integer evaluationPeriods) - The number of periods over which data is compared to the specified threshold.
+ExtendedStatistic(String extendedStatistic) - The percentile statistic for the metric associated with the alarm.
+InsufficientDataActions(Collection<String>)- The actions to execute when this alarm transitions to the INSUFFICIENT_DATA state from any other state.
+MetricName(String) - The name for the metric associated with the alarm.
+Namespace(String) - The namespace for the metric associated with the alarm.
+OKActions(Collection<String> oKActions) - The actions to execute when this alarm transitions to an OK state from any other state.
+Period(Integer period)- The period, in seconds, over which the specified statistic is applied.
+Statistic(Statistic Statistic) - The statistic for the metric associated with the alarm, other than percentile.
+Threshold(Double threshold) - The value against which the specified statistic is compared.
+Unit(StandardUnit unit) - The unit of measure for the statistic.
+```
