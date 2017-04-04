@@ -46,7 +46,7 @@ public Future<PutMetricAlarmResult> putMetricAlarmAsync(PutMetricAlarmRequest re
 
 The alarm data has these properties.
 
-####Alarm properties
+#### Alarm properties
 ```
 ActionsEnabled(Boolean) - Indicates whether actions should be executed during any changes to the alarm state.
 AlarmDescription(String) - The description of the alarm.
