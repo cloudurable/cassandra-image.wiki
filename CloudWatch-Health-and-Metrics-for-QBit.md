@@ -66,3 +66,25 @@ Unit(StandardUnit unit) - The unit of measure for the statistic.
 ```
 
 Ok.. This is not what I expected at all. 
+
+Ok for a service health state. 
+
+#### Alarm for health state
+```
+ActionsEnabled(Boolean) - true
+AlarmDescription(String) - ${serviceName} on ${ec2InstanceId} health
+AlarmName(String) - Health Alarm for ${serviceName} on ${ec2InstanceId}.
+ComparisonOperator(ComparisonOperator) - TBD
+Dimensions(Collection<Dimension> dimensions) - TBD
+EvaluationPeriods(Integer evaluationPeriods) - 1
+ExtendedStatistic(String extendedStatistic) - ?
+InsufficientDataActions(Collection<String>)- ?
+MetricName(String) - HealthState
+Namespace(String) - Service Health (configurable)
+OKActions(Collection<String> oKActions) - ?
+Period(Integer period)- ? 1 second, 60 seconds, not sure
+Statistic(Statistic Statistic) - TBD
+Threshold(Double threshold) - 0 (if 0 then unhealthy if 1 then healthy)
+Unit(StandardUnit unit) - ?
+```
+
