@@ -1,11 +1,3 @@
-+++
-Categories = [ "Cassandra", "Cassandra Tutorial", "cloudurable", "DevOps", "CloudFormation"]
-date = "2017-04-08T12:58:13-08:00"
-title = "AWS Cassandra Cluster Tutorial 5: Setting up Cassandra Cluster in AWS/EC2"
-Tags = [ "Cassandra", "vagrant", "cloudurable", "Cassandra DevOps", "Cassandra DBA", "Cassandra Tutorial", "ansible", "Cassandra Training", "CloudFormation", "CloudFormation tutorial", "AWS Cassandra", "Cassandra AWS", "aws command line", "ssh config"]
-banner = "img/banners/processor.png"
-+++
-
 
 # Cassandra Cluster Tutorial 5 - Cassandra AWS Cluster with CloudFormation, bastion host, ansible and the aws-command line
 
