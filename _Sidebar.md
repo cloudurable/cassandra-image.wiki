@@ -27,3 +27,7 @@ Cloudurable provides:
 * [Cassandra Cluster Tutorial 5 - AWS, VPC, Subnets, NACL, CloudFormation, DevOps Ansible Playbook for Cassandra Cluster](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-5:-Setting-up-Cassandra-Cluster-in-EC2-Part-1)
 * [Cassandra Cluster Tutorial 6 - AWS, multi-AZ, EC2Snitch](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-6:-Setting-up-Cassandra-Cluster-in-EC2-Part-2-Multi-AZs-with-Ec2Snitch)
 * [Cassandra Cluster Tutorial 7 - AWS, multi-region, Ec2MultiRegionSnitch](https://github.com/cloudurable/cassandra-image/wiki/Cassandra-Tutorial-7:-Setting-up-Cassandra-Cluster-in-EC2-Part-2-Multi-Region-with-Ec2MultiRegionSnitch)
+
+<a href="http://cloudurable.com/kafka-training/index.html">Kafka training</a>, <a href="http://cloudurable.com/kafka-aws-consulting/index.html">Kafka consulting</a>, 
+<a href="http://cloudurable.com/cassandra-course/index.html">Cassandra training</a>, <a href="http://cloudurable.com/kafka-aws-consulting/index.html">Cassandra consulting</a>, 
+<a href="http://cloudurable.com/spark-aws-emr-training/index.html">Spark training</a>, <a href="http://cloudurable.com/spark-aws-emr-consulting/index.html">Spark consulting</a>
